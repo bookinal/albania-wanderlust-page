@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import PrimarySearchAppBar from "@/components/home/AppBar";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import bookingService from "@/services/api/bookingService";
+import { createRubiconPayment, PaymentError } from "@/services/api/paymentService";
 import { Booking } from "@/types/booking.type";
 import {
   Loader2,
@@ -26,7 +27,7 @@ import {
 import { userService } from "@/services/api/userService";
 import { User } from "@/types/user.types";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import {
   canShareContactDetails,
   isFreeBooking,
@@ -451,6 +452,73 @@ function ProviderContactPanel({ booking }: { booking: Booking }) {
   );
 }
 
+// Service fee shown on the "Pay" button. The edge function computes the amount
+// it actually charges with the same rule (5% of the rental, at least €2).
+const displayServiceFee = (booking: Booking): number => {
+  if (booking.fee != null && Number(booking.fee) > 0) return Number(booking.fee);
+  const raw = Math.round(booking.totalPrice * 0.05 * 100) / 100;
+  return Math.max(2, raw);
+};
+
+// "Pay" button for a confirmed car booking: opens Rubicon's (Pago) secure
+// payment page. The booking becomes paid when Rubicon notifies rubicon-webhook.
+function PayServiceFeeButton({ booking }: { booking: Booking }) {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { isDark, isBlue } = useTheme();
+  const bookingTk = getBookingThemeTokens({ isDark, isBlue });
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
+  const handlePay = async () => {
+    setIsRedirecting(true);
+    try {
+      const { link } = await createRubiconPayment(booking.id);
+      window.location.assign(link);
+    } catch (error) {
+      const code = error instanceof PaymentError ? error.code : "unknown";
+      if (code === "already_paid") {
+        queryClient.invalidateQueries({ queryKey: ["bookings", "currentUser"] });
+      }
+      toast({
+        title: t("booking.paymentStartFailedTitle"),
+        description:
+          code === "not_configured"
+            ? t("booking.paymentComingSoon")
+            : code === "already_paid"
+              ? t("booking.paymentAlreadyPaid")
+              : t("booking.paymentStartFailed"),
+        variant: code === "not_configured" || code === "already_paid" ? "default" : "destructive",
+      });
+      setIsRedirecting(false);
+    }
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+      <button
+        type="button"
+        onClick={handlePay}
+        disabled={isRedirecting}
+        className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70"
+        style={{ background: bookingTk.brand, cursor: isRedirecting ? "wait" : "pointer" }}
+      >
+        {isRedirecting ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <CreditCard className="h-4 w-4" />
+        )}
+        {isRedirecting
+          ? t("booking.paymentRedirecting")
+          : t("booking.payFee", { amount: `€${displayServiceFee(booking).toFixed(2)}` })}
+      </button>
+      <span style={{ fontSize: 11, color: bookingTk.mutedText, textAlign: "right" }}>
+        {t("booking.paymentSecureNote")}
+      </span>
+    </div>
+  );
+}
+
 export default function BookingsSummary() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -566,6 +634,58 @@ export default function BookingsSummary() {
   const bookings = bookingPage?.data;
   const totalPages = bookingPage?.totalPages ?? 1;
   const total = bookingPage?.total ?? 0;
+
+  // Back from Rubicon's payment page: /myBookings?payment=success|failed&booking=<id>.
+  // The redirect itself proves nothing; the webhook marks the booking as paid,
+  // usually within seconds, so the list is refreshed until it shows up.
+  const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [awaitingPaymentFor, setAwaitingPaymentFor] = useState<string | null>(null);
+
+  useEffect(() => {
+    const result = searchParams.get("payment");
+    if (!result) return;
+    if (result === "success") {
+      toast({
+        title: t("booking.paymentReturnSuccessTitle"),
+        description: t("booking.paymentReturnSuccess"),
+      });
+      setAwaitingPaymentFor(searchParams.get("booking"));
+    } else {
+      toast({
+        title: t("booking.paymentReturnFailedTitle"),
+        description: t("booking.paymentReturnFailed"),
+        variant: "destructive",
+      });
+    }
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Stop refreshing as soon as the booking shows as paid
+  useEffect(() => {
+    if (
+      awaitingPaymentFor &&
+      bookings?.some((b) => b.id === awaitingPaymentFor && b.payment_status === "paid")
+    ) {
+      setAwaitingPaymentFor(null);
+    }
+  }, [awaitingPaymentFor, bookings]);
+
+  // Refresh every 3 s for up to a minute while waiting for the webhook
+  useEffect(() => {
+    if (!awaitingPaymentFor) return;
+    let attempts = 0;
+    const timer = window.setInterval(() => {
+      attempts += 1;
+      queryClient.invalidateQueries({ queryKey: ["bookings", "currentUser"] });
+      if (attempts >= 20) {
+        window.clearInterval(timer);
+        setAwaitingPaymentFor(null);
+      }
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [awaitingPaymentFor, queryClient]);
 
   const getPropertyRoute = (booking: Booking) => {
     const id = booking.propertyId;
@@ -1321,16 +1441,7 @@ export default function BookingsSummary() {
                                   />
                                   <span>{t("booking.paymentRequired")}</span>
                                 </div>
-                                <p
-                                  style={{
-                                    fontSize: 12,
-                                    color: tk.mutedText,
-                                    textAlign: "right",
-                                    maxWidth: 320,
-                                  }}
-                                >
-                                  {t("booking.paymentComingSoon")}
-                                </p>
+                                <PayServiceFeeButton booking={booking} />
                                 <button
                                   onClick={() =>
                                     handlePendingBookingCancel(booking)
@@ -1578,16 +1689,7 @@ export default function BookingsSummary() {
                                   />
                                   <span>{t("booking.paymentFailed")}</span>
                                 </div>
-                                <p
-                                  style={{
-                                    fontSize: 12,
-                                    color: tk.mutedText,
-                                    textAlign: "right",
-                                    maxWidth: 320,
-                                  }}
-                                >
-                                  {t("booking.paymentComingSoon")}
-                                </p>
+                                <PayServiceFeeButton booking={booking} />
                                 <button
                                   onClick={() =>
                                     handlePendingBookingCancel(booking)

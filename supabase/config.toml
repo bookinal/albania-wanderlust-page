@@ -9,3 +9,9 @@ verify_jwt = false
 
 [functions.notify-provider-booking]
 verify_jwt = false
+
+[functions.create-rubicon-payment]
+verify_jwt = false
+
+[functions.rubicon-webhook]
+verify_jwt = false

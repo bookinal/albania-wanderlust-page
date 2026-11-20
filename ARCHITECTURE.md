@@ -24,7 +24,7 @@
   - React Query (@tanstack/react-query)
   - React Hook Form
 - **Routing**: React Router v7
-- **Payment Integration**: Rubicon (Pago), planned (PayPal and Stripe removed)
+- **Payment Integration**: Rubicon (Pago) payment by link (see PAYMENTS.md)
 - **Maps**: Leaflet & React-Leaflet
 - **Animations**: GSAP
 
@@ -336,7 +336,7 @@ src/pages/
    - Date validation
 5. **Pay** - User completes payment
    - `ApartmentBilling` component
-   - Rubicon (Pago) payment page, not built yet
+   - Rubicon (Pago) payment page (`create-rubicon-payment`, `rubicon-webhook`)
 6. **Confirm** - Booking created
    - Edge function confirms payment
    - `bookingService.createBooking()`

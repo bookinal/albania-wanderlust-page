@@ -74,8 +74,7 @@ This project sends transactional emails through the Supabase Edge Function `send
 
 ### 5. Payment received and contact details unlocked
 
-- Trigger files: none for now. The PayPal and Stripe functions that sent it were removed on 20 Nov 2026;
-  the Rubicon (Pago) payment webhook will call `sendContactUnlockNotifications` once it is built.
+- Trigger file: `supabase/functions/rubicon-webhook/index.ts` (Rubicon / Pago payment notification, see PAYMENTS.md).
 - Trigger moment: when a payment moves a car booking from `payment_status = pending` to `payment_status = paid`.
 - Recipients:
   - client receives provider contact details
@@ -114,7 +113,7 @@ This project sends transactional emails through the Supabase Edge Function `send
 | Booking created | `packages/api-client/src/bookingService.ts` | Provider | `supabase/functions/_shared/providerBookingTemplate.ts` via `notify-provider-booking` |
 | Booking confirmed | `apps/web/src/pages/dashboard/bookings/BookingsManagement.tsx` | Client | `supabase/functions/_shared/clientBookingStatusTemplate.ts` via `notify-booking-status` |
 | Booking auto-cancelled | `supabase/functions/expire-bookings/index.ts` | Client | `supabase/functions/_shared/bookingCancellationTemplate.ts` |
-| Payment received / contacts unlocked | Rubicon payment webhook (not built yet) | Client + Provider | `supabase/functions/_shared/contactUnlockNotifications.ts` |
+| Payment received / contacts unlocked | `supabase/functions/rubicon-webhook/index.ts` | Client + Provider | `supabase/functions/_shared/contactUnlockNotifications.ts` |
 
 ## Reusable email helpers
 

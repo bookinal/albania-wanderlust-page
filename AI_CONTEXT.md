@@ -77,7 +77,7 @@ import { Button } from "@/components/ui/button"; // UI component
 | Forms         | `react-hook-form` v7 + `zod` validation + `@hookform/resolvers`   |
 | UI components | shadcn/ui (Radix UI based) + MUI v7 + Tailwind CSS v3             |
 | Icons         | `lucide-react` v0.462                                             |
-| Payments      | none for now (Rubicon / Pago integration planned, see section 13) |
+| Payments      | Rubicon (Pago) payment by link, server side only (see section 13) |
 | Maps          | `leaflet` + `react-leaflet` v4                                    |
 | Lightbox      | `yet-another-react-lightbox` v3                                   |
 | Animations    | `gsap` v3                                                         |
@@ -281,14 +281,16 @@ t("review.addReview", "Add Review"); // key, fallback string
 
 ## 13. Payment Flow
 
-Online payment is being moved to Rubicon (Pago). PayPal and Stripe were removed on 20 Nov 2026: neither can receive payments for a business in Albania.
+Car service fee (5%, min €2, EUR) is paid through Rubicon (Pago) "Payment by link". Full details: `PAYMENTS.md`.
 
-Until Rubicon is in, a confirmed car booking stays at `payment_status = "pending"` and `BookingsSummary`
-shows "online payment will be available soon" instead of a pay button. The DB columns `paypal_order_id`,
-`stripe_payment_intent_id` and the `payment_transactions` table are still there (old data).
+1. `PayServiceFeeButton` (in `BookingsSummary`) → `paymentService.createRubiconPayment(bookingId)`
+2. Edge Function `create-rubicon-payment` checks the booking, computes the fee server side, returns Rubicon's link
+3. Client pays on Rubicon's page, comes back to `/myBookings?payment=success|failed`
+4. Rubicon calls `rubicon-webhook` (PUT, `ApiKey` header) → `payment_status: "paid"` + contact unlock emails
 
-What stays for the new provider: `_shared/contactUnlockNotifications.ts` (contact unlock emails once a
-booking is paid) and `expire-bookings` (cancels confirmed car bookings still unpaid at check-in).
+Until the `RUBICON_*` secrets are set, the button answers "online payment will be available soon".
+PayPal and Stripe were removed on 20 Nov 2026 (they can't receive payments in Albania); the old columns
+`paypal_order_id`, `stripe_payment_intent_id` and the `payment_transactions` table only hold old data.
 
 ---
 
@@ -296,6 +298,8 @@ booking is paid) and `expire-bookings` (cancels confirmed car bookings still unp
 
 | Function folder                 | Trigger        | Purpose                           |
 | ------------------------------- | -------------- | --------------------------------- |
+| `create-rubicon-payment/`       | HTTP POST      | Rubicon payment link for a confirmed car booking (see PAYMENTS.md) |
+| `rubicon-webhook/`              | Rubicon PUT    | Marks the booking paid + contact unlock emails (ApiKey header) |
 | `send-email/`                   | HTTP POST      | Sends transactional emails. Internal: service role key only |
 | `notify-provider-booking/`      | HTTP POST      | Email to the provider for a new booking request (see MAILING.md) |
 | `notify-provider-whatsapp/`     | HTTP POST      | WhatsApp alert to the provider for a new booking request (see WHATSAPP.md) |
@@ -324,7 +328,7 @@ Billing page (CarBilling / ApartmentBilling)
 Admin/Provider confirms booking → status: "confirmed"
        ↓
 Car: user pays the fee (BookingsSummary page)
-  - online payment provider: Rubicon (Pago), not built yet
+  - PayServiceFeeButton → Rubicon (Pago) payment page → rubicon-webhook
   - payment_status → "paid"
 Apartment: nothing to pay; notify-booking-status sends the contact-unlock emails
        ↓

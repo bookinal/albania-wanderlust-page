@@ -114,7 +114,7 @@ FE-albania/
 2. **Search** → `FilterBar` applies filters via `useSearchFilters` hook
 3. **Select** → Navigate to `ApartmentReservation`, fetch details with `apartmentService.getApartmentById(id)`
 4. **Dates** → `AvailabilityCalendar` component + date validation
-5. **Payment** → Rubicon (Pago) payment page, not built yet (PayPal and Stripe removed)
+5. **Payment** → car service fee via Rubicon (Pago): `create-rubicon-payment` + `rubicon-webhook` (see PAYMENTS.md)
 6. **Confirm** → Edge function confirms payment, `bookingService.createBooking()`, email sent
 
 ### Component Organization

@@ -25,7 +25,7 @@ FE-albania/
 - **Styling:** Tailwind CSS
 - **State Management:** TanStack Query (React Query)
 - **Backend:** Supabase (PostgreSQL, Authentication, Storage)
-- **Payment:** Rubicon (Pago), planned (PayPal and Stripe removed)
+- **Payment:** Rubicon (Pago) payment by link (see PAYMENTS.md)
 - **Maps:** Leaflet + React Leaflet
 
 ## 📋 Prerequisites

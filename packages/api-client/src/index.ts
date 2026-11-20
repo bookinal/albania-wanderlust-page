@@ -11,6 +11,7 @@ export * from "./destinationService";
 export * from "./emailService";
 export * from "./insuranceService";
 export * from "./monthlyPriceService";
+export * from "./paymentService";
 export * from "./propertyRequest";
 export * from "./reviewService";
 export * from "./roleRequestService";
