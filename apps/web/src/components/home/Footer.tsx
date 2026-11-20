@@ -6,7 +6,6 @@ import {
   MapPin,
   Phone,
   Youtube,
-  CreditCard,
   Shield,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -293,22 +292,6 @@ const Footer = () => {
               >
                 <Shield className="w-4 h-4" />
                 <span>{t("footer.securePayments")}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CreditCard
-                  className="w-5 h-5 transition-colors duration-300"
-                  style={{
-                    color: isDark ? "rgba(255,255,255,0.5)" : "#64748b",
-                  }}
-                />
-                <span
-                  className="text-xs transition-colors duration-300"
-                  style={{
-                    color: isDark ? "rgba(255,255,255,0.5)" : "#64748b",
-                  }}
-                >
-                  Stripe
-                </span>
               </div>
             </div>
           </div>

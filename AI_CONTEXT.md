@@ -77,7 +77,7 @@ import { Button } from "@/components/ui/button"; // UI component
 | Forms         | `react-hook-form` v7 + `zod` validation + `@hookform/resolvers`   |
 | UI components | shadcn/ui (Radix UI based) + MUI v7 + Tailwind CSS v3             |
 | Icons         | `lucide-react` v0.462                                             |
-| Payments      | `@stripe/react-stripe-js` v5 + `@paypal/react-paypal-js` v8       |
+| Payments      | none for now (Rubicon / Pago integration planned, see section 13) |
 | Maps          | `leaflet` + `react-leaflet` v4                                    |
 | Lightbox      | `yet-another-react-lightbox` v3                                   |
 | Animations    | `gsap` v3                                                         |
@@ -108,9 +108,6 @@ All must be prefixed `VITE_` to be available in the browser:
 ```env
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
-VITE_STRIPE_PUBLISHABLE_KEY=
-VITE_PAYPAL_CLIENT_ID=
-VITE_PAYPAL_BASE_URL=
 VITE_FRONTEND_URL=
 ```
 
@@ -206,7 +203,6 @@ All in `packages/api-client/src/`. Always import in web via `@/services/api/<nam
 | `apartmentService.ts`    | named exports                  | `getApartments`, `getApartmentById`, `getApartmentUnavailabilityDates`, `createApartment`, `updateApartment`, `deleteApartment`    |
 | `carService.ts`          | named exports                  | `getCars`, `getCarById`, `getCarUnavailabilityDates`, `createCar`, `updateCar`, `deleteCar`                                        |
 | `bookingService.ts`      | `default` (object) + named     | `createBooking`, `getCurrentUserBookings`, `getBookingById`, `updateBookingStatus`, `getAllBookings`                               |
-| `paymentService.ts`      | `default` (object)             | `createStripePaymentIntent`, `confirmStripePayment`, `createPayPalOrder`, `capturePayPalOrder`                                     |
 | `reviewService.ts`       | named exports                  | `createReview`, `getReviewsByProperty`, `hasUserReviewedBooking`, `getPropertyAverageRating`                                       |
 | `destinationService.ts`  | named exports                  | CRUD for destinations + wishlist                                                                                                   |
 | `monthlyPriceService.ts` | named exports                  | `getMonthlyPrices`, `upsertMonthlyPrice`                                                                                           |
@@ -256,8 +252,6 @@ components/
 │   ├── ImageUpload.tsx    ← Supabase storage image uploader
 │   ├── MonthlyPricingEditor.tsx  ← Per-month price CRUD
 │   └── mapPicker.tsx      ← Leaflet map coordinate picker
-├── payments/
-│   └── StripePaymentButton.tsx   ← Stripe payment UI
 ├── chat/
 │   └── UserChatWidget.tsx ← Floating support chat widget
 ├── reviews/               ← Added Feb 2026
@@ -287,21 +281,14 @@ t("review.addReview", "Add Review"); // key, fallback string
 
 ## 13. Payment Flow
 
-### Stripe
+Online payment is being moved to Rubicon (Pago). PayPal and Stripe were removed on 20 Nov 2026: neither can receive payments for a business in Albania.
 
-1. User clicks `StripePaymentButton` (in `components/payments/`)
-2. Calls Edge Function `create-stripe-payment-intent`
-3. Returns `clientSecret`
-4. Stripe Elements collects card
-5. `confirm-stripe-payment` Edge Function confirms
-6. `stripe-webhook` updates `booking.payment_status` to `"paid"`
+Until Rubicon is in, a confirmed car booking stays at `payment_status = "pending"` and `BookingsSummary`
+shows "online payment will be available soon" instead of a pay button. The DB columns `paypal_order_id`,
+`stripe_payment_intent_id` and the `payment_transactions` table are still there (old data).
 
-### PayPal
-
-1. `PayPalPaymentButton` (inline in `BookingsSummary`)
-2. `createOrder` → calls `create-paypal-order` Edge Function
-3. `onApprove` → calls `capture-paypal-order` Edge Function
-4. Booking updated to `payment_status: "paid"`
+What stays for the new provider: `_shared/contactUnlockNotifications.ts` (contact unlock emails once a
+booking is paid) and `expire-bookings` (cancels confirmed car bookings still unpaid at check-in).
 
 ---
 
@@ -309,12 +296,6 @@ t("review.addReview", "Add Review"); // key, fallback string
 
 | Function folder                 | Trigger        | Purpose                           |
 | ------------------------------- | -------------- | --------------------------------- |
-| `create-stripe-payment-intent/` | HTTP POST      | Creates Stripe PaymentIntent      |
-| `confirm-stripe-payment/`       | HTTP POST      | Confirms Stripe payment           |
-| `stripe-webhook/`               | Stripe webhook | Updates booking on payment events |
-| `create-paypal-order/`          | HTTP POST      | Creates PayPal order              |
-| `capture-paypal-order/`         | HTTP POST      | Captures PayPal payment           |
-| `paypal-webhook/`               | PayPal webhook | Updates booking on PayPal events  |
 | `send-email/`                   | HTTP POST      | Sends transactional emails. Internal: service role key only |
 | `notify-provider-booking/`      | HTTP POST      | Email to the provider for a new booking request (see MAILING.md) |
 | `notify-provider-whatsapp/`     | HTTP POST      | WhatsApp alert to the provider for a new booking request (see WHATSAPP.md) |
@@ -343,7 +324,7 @@ Billing page (CarBilling / ApartmentBilling)
 Admin/Provider confirms booking → status: "confirmed"
        ↓
 Car: user pays the fee (BookingsSummary page)
-  - StripePaymentButton or PayPalPaymentButton
+  - online payment provider: Rubicon (Pago), not built yet
   - payment_status → "paid"
 Apartment: nothing to pay; notify-booking-status sends the contact-unlock emails
        ↓

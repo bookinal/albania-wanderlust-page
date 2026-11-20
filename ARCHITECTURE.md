@@ -24,9 +24,7 @@
   - React Query (@tanstack/react-query)
   - React Hook Form
 - **Routing**: React Router v7
-- **Payment Integration**:
-  - Stripe
-  - PayPal
+- **Payment Integration**: Rubicon (Pago), planned (PayPal and Stripe removed)
 - **Maps**: Leaflet & React-Leaflet
 - **Animations**: GSAP
 
@@ -48,12 +46,6 @@ FE-albania/
 │
 ├── supabase/
 │   ├── functions/             # Edge Functions
-│   │   ├── create-stripe-payment-intent/
-│   │   ├── confirm-stripe-payment/
-│   │   ├── create-paypal-order/
-│   │   ├── capture-paypal-order/
-│   │   ├── stripe-webhook/
-│   │   ├── paypal-webhook/
 │   │   └── send-email/
 │   └── migrations/            # Database migrations
 │
@@ -95,10 +87,7 @@ FE-albania/
 
 ### 5. Payment Processing
 
-- **Stripe** integration
-- **PayPal** integration
-- Payment intent creation
-- Webhook handling
+Online payment is being moved to Rubicon (Pago). PayPal and Stripe were removed on 20 Nov 2026: neither can receive payments for a business in Albania.
 - Transaction tracking
 
 ### 6. Search & Filtering
@@ -277,9 +266,6 @@ npm run lint --workspaces
 ```env
 VITE_SUPABASE_URL=              # Supabase project URL
 VITE_SUPABASE_ANON_KEY=         # Supabase anonymous key
-VITE_STRIPE_PUBLISHABLE_KEY=    # Stripe public key
-VITE_PAYPAL_CLIENT_ID=          # PayPal client ID
-VITE_PAYPAL_BASE_URL=           # PayPal API URL
 VITE_FRONTEND_URL=              # Frontend URL for callbacks
 ```
 
@@ -350,8 +336,7 @@ src/pages/
    - Date validation
 5. **Pay** - User completes payment
    - `ApartmentBilling` component
-   - `StripePaymentButton` or PayPal
-   - `paymentService.createStripePaymentIntent()`
+   - Rubicon (Pago) payment page, not built yet
 6. **Confirm** - Booking created
    - Edge function confirms payment
    - `bookingService.createBooking()`

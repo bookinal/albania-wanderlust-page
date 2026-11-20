@@ -4,7 +4,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { SpeedInsights } from "@vercel/speed-insights/react";
-import { PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { I18nextProvider } from "react-i18next";
 import ScrollToTop from "./components/ScrollToTop";
 import i18n from "./i18n/i18n";
@@ -79,181 +78,170 @@ const queryClient = new QueryClient({
   },
 });
 
-// PayPal Client ID - use sandbox for development, production for live
-const paypalClientId = import.meta.env.VITE_PAYPAL_CLIENT_ID || "";
-
 const App = () => (
   <ThemeProvider>
     <AuthProvider>
       <I18nextProvider i18n={i18n}>
-        <PayPalScriptProvider
-          options={{
-            clientId: paypalClientId,
-            currency: "EUR",
-            intent: "capture",
-          }}
-        >
-          <QueryClientProvider client={queryClient}>
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <Analytics />
-              <ChatSuggestionProvider>
-              <BrowserRouter>
-                <ScrollToTop />
-                <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/auth" element={<OAuthSignInPage />} />
-                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                  <Route path="/reset-password" element={<ResetPasswordPage />} />
-                  <Route path="/myAccount" element={<MyAccount />} />
-                  <Route path="/CultureDetails" element={<CultureDetails />} />
-                  <Route path="/destinations" element={<DestinationsPage />} />
-                  <Route
-                    path="/destinations/landscape"
-                    element={<LandscapeDestinationsPage />}
-                  />
-                  {/* Legacy URL — category was renamed from "Destinations" to "Landscape" */}
-                  <Route
-                    path="/destinations/destinations"
-                    element={<Navigate to="/destinations/landscape" replace />}
-                  />
-                  <Route
-                    path="/destinations/adventure"
-                    element={<AdventureDestinationsPage />}
-                  />
-                  <Route
-                    path="/destinations/history-culture"
-                    element={<HistoricDestinationsPage />}
-                  />
-                  <Route
-                    path="/destinations/eat-drink-dance"
-                    element={<EatDrinkDancePage />}
-                  />
-                  <Route
-                    path="/destinations/experiences"
-                    element={<ExperiencesPage />}
-                  />
-                  <Route
-                    path="/destinations/subcategory/:subcategory"
-                    element={<SubCategoryDetails />}
-                  />
-                  <Route
-                    path="/destination/:id"
-                    element={<DestinationDetails />}
-                  />
-                  <Route
-                    path="/LetUsInspireYou"
-                    element={<LetUsInspireYou />}
-                  />
-                  <Route
-                    path="/article/:id"
-                    element={<ArticleDetails />}
-                  />
-                  <Route path="/wishlist" element={<Wishlist />} />
-                  <Route
-                    path="/properties-map"
-                    element={<PropertiesMapPage />}
-                  />
-                  <Route
-                    path="/searchResults"
-                    element={<SearchPropertyResults />}
-                  />
-                  <Route
-                    path="/searchCarResults"
-                    element={<SearchCarResults />}
-                  />
-                  <Route
-                    path="/apartmentReservation/:id"
-                    element={<ApartmentReservation />}
-                  />
-                  <Route
-                    path="/carReservation/:id"
-                    element={<CarReservation />}
-                  />
-                  <Route path="/carBilling/:id" element={<CarBilling />} />
-                  <Route
-                    path="/apartmentBilling/:id"
-                    element={<ApartmentBilling />}
-                  />
-                  <Route path="/myBookings" element={<BookingsSummary />} />
-                  <Route
-                    path="/ProviderRequest"
-                    element={<ProviderRequest />}
-                  />
-                  <Route path="/rental-terms" element={<RentalTerms />} />
+        <QueryClientProvider client={queryClient}>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <Analytics />
+            <ChatSuggestionProvider>
+            <BrowserRouter>
+              <ScrollToTop />
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/auth" element={<OAuthSignInPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/myAccount" element={<MyAccount />} />
+                <Route path="/CultureDetails" element={<CultureDetails />} />
+                <Route path="/destinations" element={<DestinationsPage />} />
+                <Route
+                  path="/destinations/landscape"
+                  element={<LandscapeDestinationsPage />}
+                />
+                {/* Legacy URL — category was renamed from "Destinations" to "Landscape" */}
+                <Route
+                  path="/destinations/destinations"
+                  element={<Navigate to="/destinations/landscape" replace />}
+                />
+                <Route
+                  path="/destinations/adventure"
+                  element={<AdventureDestinationsPage />}
+                />
+                <Route
+                  path="/destinations/history-culture"
+                  element={<HistoricDestinationsPage />}
+                />
+                <Route
+                  path="/destinations/eat-drink-dance"
+                  element={<EatDrinkDancePage />}
+                />
+                <Route
+                  path="/destinations/experiences"
+                  element={<ExperiencesPage />}
+                />
+                <Route
+                  path="/destinations/subcategory/:subcategory"
+                  element={<SubCategoryDetails />}
+                />
+                <Route
+                  path="/destination/:id"
+                  element={<DestinationDetails />}
+                />
+                <Route
+                  path="/LetUsInspireYou"
+                  element={<LetUsInspireYou />}
+                />
+                <Route
+                  path="/article/:id"
+                  element={<ArticleDetails />}
+                />
+                <Route path="/wishlist" element={<Wishlist />} />
+                <Route
+                  path="/properties-map"
+                  element={<PropertiesMapPage />}
+                />
+                <Route
+                  path="/searchResults"
+                  element={<SearchPropertyResults />}
+                />
+                <Route
+                  path="/searchCarResults"
+                  element={<SearchCarResults />}
+                />
+                <Route
+                  path="/apartmentReservation/:id"
+                  element={<ApartmentReservation />}
+                />
+                <Route
+                  path="/carReservation/:id"
+                  element={<CarReservation />}
+                />
+                <Route path="/carBilling/:id" element={<CarBilling />} />
+                <Route
+                  path="/apartmentBilling/:id"
+                  element={<ApartmentBilling />}
+                />
+                <Route path="/myBookings" element={<BookingsSummary />} />
+                <Route
+                  path="/ProviderRequest"
+                  element={<ProviderRequest />}
+                />
+                <Route path="/rental-terms" element={<RentalTerms />} />
 
-                  <Route element={<ProtectedRoute />}>
-                    <Route element={<DashboardLayout />}>
-                      <Route path="/dashboard" element={<Dashboard />} />
-                      <Route
-                        path="/dashboard/ApartmentsList"
-                        element={<AllApartments />}
-                      />
-                      <Route
-                        path="/dashboard/apartments/:id"
-                        element={<ApartmentDetails />}
-                      />
-                      <Route path="/dashboard/carsList" element={<AllCars />} />
-                      <Route
-                        path="/dashboard/carInfo/:id"
-                        element={<CarDetails />}
-                      />
-                      <Route
-                        path="/dashboard/userManagement"
-                        element={<UserManagement />}
-                      />
-                      <Route
-                        path="/dashboard/requestsManagement"
-                        element={<RequestsManagement />}
-                      />
-                      <Route
-                        path="/dashboard/propertyRequestsManagement"
-                        element={<PropertyRequestsManagement />}
-                      />
-                      <Route
-                        path="/dashboard/user-details/:userId"
-                        element={<UserDetails />}
-                      />
-                      <Route
-                        path="/dashboard/bookings"
-                        element={<BookingsManagement />}
-                      />
-                      <Route
-                        path="/dashboard/bookings/providers"
-                        element={<AdminProvidersList />}
-                      />
-                      <Route
-                        path="/dashboard/bookings/provider/:providerId"
-                        element={<AdminProviderBookings />}
-                      />
-                      <Route
-                        path="/dashboard/destinations"
-                        element={<DestinationsManagement />}
-                      />
-                      <Route
-                        path="/dashboard/support"
-                        element={<SupportChat />}
-                      />
-                      <Route
-                        path="/dashboard/articles"
-                        element={<ArticlesManagement />}
-                      />
-                    </Route>
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<DashboardLayout />}>
+                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route
+                      path="/dashboard/ApartmentsList"
+                      element={<AllApartments />}
+                    />
+                    <Route
+                      path="/dashboard/apartments/:id"
+                      element={<ApartmentDetails />}
+                    />
+                    <Route path="/dashboard/carsList" element={<AllCars />} />
+                    <Route
+                      path="/dashboard/carInfo/:id"
+                      element={<CarDetails />}
+                    />
+                    <Route
+                      path="/dashboard/userManagement"
+                      element={<UserManagement />}
+                    />
+                    <Route
+                      path="/dashboard/requestsManagement"
+                      element={<RequestsManagement />}
+                    />
+                    <Route
+                      path="/dashboard/propertyRequestsManagement"
+                      element={<PropertyRequestsManagement />}
+                    />
+                    <Route
+                      path="/dashboard/user-details/:userId"
+                      element={<UserDetails />}
+                    />
+                    <Route
+                      path="/dashboard/bookings"
+                      element={<BookingsManagement />}
+                    />
+                    <Route
+                      path="/dashboard/bookings/providers"
+                      element={<AdminProvidersList />}
+                    />
+                    <Route
+                      path="/dashboard/bookings/provider/:providerId"
+                      element={<AdminProviderBookings />}
+                    />
+                    <Route
+                      path="/dashboard/destinations"
+                      element={<DestinationsManagement />}
+                    />
+                    <Route
+                      path="/dashboard/support"
+                      element={<SupportChat />}
+                    />
+                    <Route
+                      path="/dashboard/articles"
+                      element={<ArticlesManagement />}
+                    />
                   </Route>
-                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                  <Route path="unauthorized" element={<Unauthorized />} />
-                  <Route path="/suspended" element={<SuspendedPage />} />
-                </Routes>
-                <UserChatWidget />
-                <Footer />
-              </BrowserRouter>
-              </ChatSuggestionProvider>
-            </TooltipProvider>
-            <SpeedInsights />
-          </QueryClientProvider>
-        </PayPalScriptProvider>
+                </Route>
+                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                <Route path="*" element={<NotFound />} />
+                <Route path="unauthorized" element={<Unauthorized />} />
+                <Route path="/suspended" element={<SuspendedPage />} />
+              </Routes>
+              <UserChatWidget />
+              <Footer />
+            </BrowserRouter>
+            </ChatSuggestionProvider>
+          </TooltipProvider>
+          <SpeedInsights />
+        </QueryClientProvider>
       </I18nextProvider>
     </AuthProvider>
   </ThemeProvider>

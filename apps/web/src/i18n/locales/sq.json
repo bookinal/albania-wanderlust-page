@@ -525,6 +525,7 @@
     "paymentStatus": "Statusi i Pagesës",
     "paymentCompleted": "Pagesa e kryer",
     "paymentRequired": "Kërkohet pagesa 7% për të konfirmuar rezervimin",
+    "paymentComingSoon": "Pagesa online po konfigurohet dhe do të jetë e disponueshme së shpejti.",
     "paymentPending": "Pagesa në pritje",
     "paymentFailed": "Pagesa dështoi",
     "paymentSuccess": "Pagesa e suksesshme",

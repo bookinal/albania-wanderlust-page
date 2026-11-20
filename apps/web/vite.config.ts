@@ -66,20 +66,11 @@ export default defineConfig(({ mode }) => {
       "import.meta.env.VITE_SUPABASE_ANON_KEY": JSON.stringify(
         env.VITE_SUPABASE_ANON_KEY,
       ),
-      "import.meta.env.VITE_PAYPAL_CLIENT_ID": JSON.stringify(
-        env.VITE_PAYPAL_CLIENT_ID,
-      ),
-      "import.meta.env.VITE_PAYPAL_BASE_URL": JSON.stringify(
-        env.VITE_PAYPAL_BASE_URL,
-      ),
       "import.meta.env.VITE_FRONTEND_URL": JSON.stringify(
         env.VITE_FRONTEND_URL,
       ),
       "import.meta.env.VITE_GEOCODE_MAPS_API_KEY": JSON.stringify(
         env.VITE_GEOCODE_MAPS_API_KEY,
-      ),
-      "import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY": JSON.stringify(
-        env.VITE_STRIPE_PUBLISHABLE_KEY,
       ),
     },
   };

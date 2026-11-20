@@ -25,7 +25,7 @@ FE-albania/
 - **Styling:** Tailwind CSS
 - **State Management:** TanStack Query (React Query)
 - **Backend:** Supabase (PostgreSQL, Authentication, Storage)
-- **Payment:** PayPal Integration
+- **Payment:** Rubicon (Pago), planned (PayPal and Stripe removed)
 - **Maps:** Leaflet + React Leaflet
 
 ## 📋 Prerequisites
@@ -64,9 +64,6 @@ Create a `.env` file in the root directory with the following variables:
 ```env
 VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-VITE_PAYPAL_CLIENT_ID=your_paypal_client_id
-VITE_PAYPAL_BASE_URL=https://api-m.sandbox.paypal.com
-VITE_PAYPAL_CLIENT_SECRET=your_paypal_client_secret
 VITE_FRONTEND_URL=http://localhost:8080
 ```
 
@@ -203,9 +200,6 @@ npm run supa functions deploy <function-name>
 
 Located in `supabase/functions/`:
 
-- `create-paypal-order` - Create PayPal payment orders
-- `capture-paypal-order` - Capture completed payments
-- `paypal-webhook` - Handle PayPal webhooks
 - `send-email` - Email notification service
 
 ## 🧪 Testing

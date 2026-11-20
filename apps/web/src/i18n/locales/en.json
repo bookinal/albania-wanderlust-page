@@ -524,6 +524,7 @@
     "paymentStatus": "Payment Status",
     "paymentCompleted": "Payment Completed",
     "paymentRequired": "Payment Required 7% to confirm booking",
+    "paymentComingSoon": "Online payment is being set up and will be available soon.",
     "paymentPending": "Payment Pending",
     "paymentFailed": "Payment Failed",
     "paymentSuccess": "Payment Successful",

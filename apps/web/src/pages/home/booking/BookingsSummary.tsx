@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import PrimarySearchAppBar from "@/components/home/AppBar";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import bookingService from "@/services/api/bookingService";
-import paymentService from "@/services/api/paymentService";
 import { Booking } from "@/types/booking.type";
 import {
   Loader2,
@@ -34,8 +33,6 @@ import {
   updateBookingStatus,
 } from "@/services/api/bookingService";
 import Swal from "sweetalert2";
-import { PayPalButtons, usePayPalScriptReducer } from "@paypal/react-paypal-js";
-import StripePaymentButton from "@/components/payments/StripePaymentButton";
 import { jsPDF } from "jspdf";
 import logoImage from "@/assets/logo/logoBOOKinAL.png";
 import { useTranslation } from "react-i18next";
@@ -450,131 +447,6 @@ function ProviderContactPanel({ booking }: { booking: Booking }) {
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-// PayPal Button Component for individual booking
-function PayPalPaymentButton({ booking }: { booking: Booking }) {
-  const { toast } = useToast();
-  const { isDark, isBlue } = useTheme();
-  const bookingTk = getBookingThemeTokens({ isDark, isBlue });
-  const queryClient = useQueryClient();
-  const [{ isPending }] = usePayPalScriptReducer();
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  const createOrder = async (): Promise<string> => {
-    try {
-      console.log("[PayPal] Creating order for booking:", booking.id);
-      const response = await paymentService.createPayPalOrder({
-        bookingId: booking.id,
-      });
-      console.log("[PayPal] Order created successfully:", response);
-
-      if (!response.orderId) {
-        throw new Error("No orderId returned from server");
-      }
-
-      return response.orderId;
-    } catch (error: any) {
-      console.error("[PayPal] Error creating order:", error);
-      console.error("[PayPal] Error details:", JSON.stringify(error, null, 2));
-      console.error("[PayPal] Error response:", error?.response);
-      toast({
-        title: "Payment Error",
-        description:
-          error?.message || "Failed to create payment order. Please try again.",
-        variant: "destructive",
-      });
-      throw error;
-    }
-  };
-
-  const onApprove = async (data: { orderID: string }): Promise<void> => {
-    try {
-      setIsProcessing(true);
-      console.log("[PayPal] Approving order with ID:", data.orderID);
-      console.log("[PayPal] Booking ID:", booking.id);
-
-      const response = await paymentService.capturePayPalOrder({
-        orderId: data.orderID,
-        bookingId: booking.id,
-      });
-
-      console.log("[PayPal] Capture response:", response);
-
-      if (!response.success) {
-        throw new Error(response.message || "Payment capture failed");
-      }
-
-      toast({
-        title: "Payment Successful",
-        description: "Your payment has been processed successfully.",
-      });
-
-      await queryClient.invalidateQueries({
-        queryKey: ["bookings", "currentUser"],
-      });
-    } catch (error: any) {
-      console.error("[PayPal] Error capturing payment:", error);
-      console.error("[PayPal] Error details:", JSON.stringify(error, null, 2));
-      console.error("[PayPal] Error response:", error?.response);
-      toast({
-        title: "Payment Error",
-        description:
-          error?.message || "Failed to process payment. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  const onError = (err: Record<string, unknown>) => {
-    console.error("[PayPal] Payment error:", err);
-    console.error(
-      "[PayPal] Payment error details:",
-      JSON.stringify(err, null, 2),
-    );
-    toast({
-      title: "Payment Error",
-      description: "An error occurred during payment. Please try again.",
-      variant: "destructive",
-    });
-    setIsProcessing(false);
-  };
-
-  const onCancel = () => {
-    console.log("[PayPal] User cancelled payment");
-    setIsProcessing(false);
-    toast({
-      title: "Payment Cancelled",
-      description: "You cancelled the payment process.",
-    });
-  };
-
-  if (isPending || isProcessing) {
-    return (
-      <div className="flex items-center justify-center p-2">
-        <Loader2 className="w-4 h-4 animate-spin" style={{ color: bookingTk.brand }} />
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full max-w-[200px]">
-      <PayPalButtons
-        createOrder={createOrder}
-        onApprove={onApprove}
-        onError={onError}
-        onCancel={onCancel}
-        style={{
-          layout: "vertical",
-          color: "gold",
-          shape: "rect",
-          label: "paypal",
-        }}
-      />
     </div>
   );
 }
@@ -1449,8 +1321,16 @@ export default function BookingsSummary() {
                                   />
                                   <span>{t("booking.paymentRequired")}</span>
                                 </div>
-                                <StripePaymentButton booking={booking} />
-                                <PayPalPaymentButton booking={booking} />
+                                <p
+                                  style={{
+                                    fontSize: 12,
+                                    color: tk.mutedText,
+                                    textAlign: "right",
+                                    maxWidth: 320,
+                                  }}
+                                >
+                                  {t("booking.paymentComingSoon")}
+                                </p>
                                 <button
                                   onClick={() =>
                                     handlePendingBookingCancel(booking)
@@ -1698,8 +1578,16 @@ export default function BookingsSummary() {
                                   />
                                   <span>{t("booking.paymentFailed")}</span>
                                 </div>
-                                <StripePaymentButton booking={booking} />
-                                <PayPalPaymentButton booking={booking} />
+                                <p
+                                  style={{
+                                    fontSize: 12,
+                                    color: tk.mutedText,
+                                    textAlign: "right",
+                                    maxWidth: 320,
+                                  }}
+                                >
+                                  {t("booking.paymentComingSoon")}
+                                </p>
                                 <button
                                   onClick={() =>
                                     handlePendingBookingCancel(booking)

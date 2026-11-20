@@ -114,7 +114,7 @@ FE-albania/
 2. **Search** → `FilterBar` applies filters via `useSearchFilters` hook
 3. **Select** → Navigate to `ApartmentReservation`, fetch details with `apartmentService.getApartmentById(id)`
 4. **Dates** → `AvailabilityCalendar` component + date validation
-5. **Payment** → `StripePaymentButton` or PayPal via `paymentService.createStripePaymentIntent()`
+5. **Payment** → Rubicon (Pago) payment page, not built yet (PayPal and Stripe removed)
 6. **Confirm** → Edge function confirms payment, `bookingService.createBooking()`, email sent
 
 ### Component Organization
@@ -202,9 +202,6 @@ import { someUtil } from "@albania/utils";
 ```env
 VITE_SUPABASE_URL=              # Supabase project URL
 VITE_SUPABASE_ANON_KEY=         # Supabase anonymous key
-VITE_STRIPE_PUBLISHABLE_KEY=    # Stripe public key
-VITE_PAYPAL_CLIENT_ID=          # PayPal client ID
-VITE_PAYPAL_BASE_URL=           # PayPal API URL (sandbox or production)
 VITE_FRONTEND_URL=              # Frontend URL for payment callbacks
 ```
 
@@ -219,17 +216,11 @@ VITE_FRONTEND_URL=              # Frontend URL for payment callbacks
 
 Located in `supabase/functions/`:
 
-- **`create-stripe-payment-intent`** – Create payment intent for Stripe
-- **`confirm-stripe-payment`** – Confirm/capture Stripe payment
-- **`create-paypal-order`** – Create PayPal order
-- **`capture-paypal-order`** – Capture PayPal payment
-- **`stripe-webhook`** – Handle Stripe webhooks
-- **`paypal-webhook`** – Handle PayPal webhooks
 - **`send-email`** – Email notification service (Deno-based)
 
 **Deploy changes**:
 ```bash
-npm run supa functions deploy create-stripe-payment-intent
+npm run supa functions deploy send-email
 ```
 
 ---
@@ -339,7 +330,7 @@ npx playwright install
 
 Recommended for:
 - Testing apartment booking flow end-to-end
-- Verifying payment gateway integrations (Stripe, PayPal)
+- Verifying the payment gateway integration
 - Testing map interactions and search filters
 - Multi-browser compatibility testing
 

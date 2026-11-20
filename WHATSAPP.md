@@ -106,13 +106,11 @@ still needs confirming.
      `20261105100000_featured_destinations_ten_slots.sql`. The WhatsApp columns are missing on prod; the other two
      can't be probed, and all three are safe to run again. Everything else (up to `20261106090000`) is already there;
    - `npx supabase functions deploy --project-ref yjhfnpzqhiljkgxdbmka` (all functions: `_shared/contactUnlockNotifications.ts`
-     changed, and the Stripe functions use it too);
+     changed);
    - `npx supabase secrets set WHATSAPP_ACCESS_TOKEN=<token> WHATSAPP_PHONE_NUMBER_ID=1487116434487028 --project-ref yjhfnpzqhiljkgxdbmka`
      (same system user token as dev; leave `WHATSAPP_TEMPLATE_LANGUAGE` unset);
    - deploy the web app right after the functions (Vercel builds from `main`): the old app sends the provider email
      through `send-email`, which now rejects it, so providers get no new booking email until the new app is live.
-   - Separate issue found on the way: `stripe-webhook` and `paypal-webhook` have the gateway JWT check on (dev and prod),
-     so Stripe and PayPal calls get a 401 before the code runs. Payments still complete through the app's own calls.
 7. Provider consent (Meta opt-in policy): the wording is on the *Become a Provider* form and under the phone
    field in *My Account* (providers only). Still to do: tell the providers who joined before this wording,
    or were made providers by an admin, because they never saw it. Optional: a "Receive WhatsApp alerts" switch

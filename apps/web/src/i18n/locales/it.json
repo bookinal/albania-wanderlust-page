@@ -524,6 +524,7 @@
     "paymentStatus": "Stato Pagamento",
     "paymentCompleted": "Pagamento Completato",
     "paymentRequired": "Pagamento Richiesto 7% per confermare la prenotazione",
+    "paymentComingSoon": "Il pagamento online è in fase di attivazione e sarà presto disponibile.",
     "paymentPending": "Pagamento in Attesa",
     "paymentFailed": "Pagamento Fallito",
     "paymentSuccess": "Pagamento Riuscito",
