@@ -22,7 +22,28 @@ Code: `supabase/functions/notify-provider-whatsapp/`, `supabase/functions/_share
 `packages/api-client/src/bookingService.ts` (`notifyProviderWhatsApp`),
 migration `20261029090000_provider_whatsapp_notifications.sql`.
 
-## Status (updated 6 Nov 2026)
+## Status (updated 20 Nov 2026)
+
+**Sending number changed on 20 Nov 2026**: alerts now go out from **+355 68 383 1642**, Phone Number ID
+`1345605808646034`. Same WhatsApp account (WABA `1889682209143197`), so the `new_booking_request`
+template, the payment method and the system user's access carry over. The old number +355 68 434 3068
+(`1487116434487028`) is still connected; remove it only once the new one is confirmed in production
+(the account allows 2 numbers until the business is verified).
+
+How the new number was added: WhatsApp Manager → *Numéros de téléphone* → *Ajouter un numéro*
+(display name BookinAl, category Voyage et transport) → verified by SMS from the app's
+*Étape 2. Configuration de la production* page → it then showed **En attente** until registered with
+`POST /v25.0/1345605808646034/register` (`messaging_product: whatsapp` + a 6-digit two-step PIN, kept
+by the owner). The first try failed with `190` / subcode `467`: the token in `.env.production` was a
+user session token that expired at logout, so a new **system user** token (`bookinal-api`, never
+expires) was generated.
+
+Switch completed on 20 Nov 2026:
+- [x] Supabase secrets set (`WHATSAPP_ACCESS_TOKEN` = system user token, `WHATSAPP_PHONE_NUMBER_ID=1345605808646034`)
+- [x] test booking: the provider received the alert from +355 68 383 1642
+- [ ] decide whether to delete the old number +355 68 434 3068 in WhatsApp Manager (cannot be undone)
+- [ ] change the two-step verification PIN of the new number (the first one was shared in a chat)
+
 
 **Dev works end to end with Meta's test number**: booking `2f25f994…` got
 `provider_whatsapp_status = sent` and the message arrived on the provider phone.
@@ -39,7 +60,7 @@ What exists today (IDs are not secrets):
 | Template | `new_booking_request`, Utility, **English (`en`)**, Active, in the test WABA |
 | Token | permanent system user token (admin system user, full control of the app and of the test WhatsApp account) |
 | Dev Supabase (`futuwdbxszdovuliybfu`) | migration applied, `notify-provider-whatsapp` deployed, secrets `WHATSAPP_ACCESS_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` set, `WHATSAPP_TEMPLATE_LANGUAGE` must stay **unset** (default `en`) |
-| Dev number since 6 Nov 2026 | real number, Phone Number ID `1487116434487028` |
+| Dev number | 6 Nov 2026: +355 68 434 3068 (`1487116434487028`); from 20 Nov 2026: +355 68 383 1642 (`1345605808646034`) |
 | Prod Supabase (`yjhfnpzqhiljkgxdbmka`) | nothing done yet |
 
 Problems already hit (and fixed), in order: `131030` recipient not in the test number's
@@ -47,14 +68,14 @@ allowed list → `132001` template not created yet → `190` the secret was the 
 from API Setup → replaced by the system user token. A `WHATSAPP_TEMPLATE_LANGUAGE=en_US`
 secret was also set by mistake: the template is `en`, so it must be unset.
 
-### Production number (5 Nov 2026)
+### Production number (5 Nov 2026, replaced on 20 Nov 2026)
 
-**+355 68 434 3068 is registered and connected.**
+**+355 68 434 3068 was registered and connected on 5 Nov 2026.** Since 20 Nov 2026 the sending number is +355 68 383 1642 (see Status above).
 
 | Item | Value |
 | --- | --- |
 | WhatsApp account (production) | "BookinAl", WABA `1889682209143197` |
-| Phone Number ID | `1487116434487028` |
+| Phone Number ID | `1487116434487028` (old number); new number: `1345605808646034` |
 | Display name | Live: BookinAl. Rename to BookinAL requested on 5 Nov 2026, Meta review still pending on 6 Nov |
 | Template | `new_booking_request`, Utility, English, **Active** (quality rating pending until messages are sent) |
 | Time zone on the account | Europe/Tirane |
@@ -107,7 +128,7 @@ still needs confirming.
      can't be probed, and all three are safe to run again. Everything else (up to `20261106090000`) is already there;
    - `npx supabase functions deploy --project-ref yjhfnpzqhiljkgxdbmka` (all functions: `_shared/contactUnlockNotifications.ts`
      changed);
-   - `npx supabase secrets set WHATSAPP_ACCESS_TOKEN=<token> WHATSAPP_PHONE_NUMBER_ID=1487116434487028 --project-ref yjhfnpzqhiljkgxdbmka`
+   - `npx supabase secrets set WHATSAPP_ACCESS_TOKEN=<token> WHATSAPP_PHONE_NUMBER_ID=1345605808646034 --project-ref yjhfnpzqhiljkgxdbmka`
      (same system user token as dev; leave `WHATSAPP_TEMPLATE_LANGUAGE` unset);
    - deploy the web app right after the functions (Vercel builds from `main`): the old app sends the provider email
      through `send-email`, which now rejects it, so providers get no new booking email until the new app is live.

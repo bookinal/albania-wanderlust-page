@@ -108,9 +108,15 @@ const readBody = async (response: Response): Promise<any> => {
 };
 
 const login = async (config: RubiconConfig): Promise<string> => {
+  // The documentation says every request carries X-API-Key and X-NUIS: the login too.
+  // Without them their server answers 403 before reaching the API.
   const response = await fetch(`${config.baseUrl}/api/login`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-API-Key": config.apiKey,
+      "X-NUIS": config.nuis,
+    },
     body: JSON.stringify({ username: config.username, password: config.password }),
   });
   const body = await readBody(response);
@@ -118,6 +124,9 @@ const login = async (config: RubiconConfig): Promise<string> => {
   if (!response.ok || typeof token !== "string" || !token) {
     // body may echo the account but never the password: safe to log
     throw new RubiconError("Rubicon login failed", response.status, body);
+  }
+  if (body?.isBusinessAccount === false) {
+    console.warn("[Rubicon] The login account is not a business account: links may not be accepted");
   }
   return token;
 };

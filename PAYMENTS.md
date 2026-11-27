@@ -14,6 +14,19 @@ is an Albanian e-money institution licensed by the Bank of Albania. Its API docu
 **Paused.** Flavi has not finished signing the Rubicon documents or setting up the Pago business
 account. The work resumes once the account is active and Rubicon answers the email below.
 
+**27 Nov 2026:** the `X-API-Key`, the login, `businessCustomerId` and `pagoAccountId` have been
+received. The base URL is `https://rubi.pxou.com` (`RUBICON_BASE_URL`): Apache, Let's Encrypt certificate.
+A call without credentials gets a 403 from Apache, even on `/api/login`. So the login now also sends
+`X-API-Key` and `X-NUIS`, as the documentation says every request must. If the 403 stays with the
+key, Rubicon probably allows only known IP addresses. Supabase Edge Functions have no fixed outgoing IP,
+so that would need a fixed-IP proxy or an exception from Rubicon.
+
+**Login checked on 27 Nov 2026** from the owner's PC with the API key: HTTP 200, `access_token` received,
+`isBusinessAccount: true`, role `ROLE_CUSTOMER`. So the 403 was only the missing headers, and
+there's probably no IP allowlist. The username is the account's phone number **followed by `B`**
+(format `+355…B`). Rubicon has **no test environment**, so the
+integration is tested in production with a real payment of the €2 minimum (see "Real-money test" below).
+
 Done:
 - PayPal and Stripe code removed.
 - Rubicon integration written: both edge functions, the migration, the Pay button and the return handling.
@@ -206,6 +219,43 @@ npx supabase secrets set RUBICON_BASE_URL=... RUBICON_USERNAME=... RUBICON_PASSW
    webhook call is lost.
 7. What `commissionPaidByUser` does exactly, and the per-transaction fee (the public price list says
    "as per the agreement" for businesses, plus €50 setup and €5 per month).
+
+## Real-money test (no test environment)
+
+Rubicon has no test environment, so the first test is a real payment of the €2 minimum on prod.
+There are no real clients yet. Rubicon calls one webhook URL, the prod one, so the test has to run on prod.
+
+Before:
+1. On prod (`yjhfnpzqhiljkgxdbmka`):
+   - run the migration `20261120090000_rubicon_payments.sql`;
+   - deploy `create-rubicon-payment` and `rubicon-webhook`;
+   - set the `RUBICON_*` secrets (see Setup).
+   - `RUBICON_USERNAME` is probably the Pago account's phone number in international format: the
+     documentation's login example returns `"username": "+35567798980"`.
+2. Rubicon has the webhook URL and the `ApiKey` value, and has turned on the success **and** failure version.
+3. Make sure the web app on Vercel is built from a commit that has the Pay button (`fe9892d` or later).
+
+Test:
+1. Use a test client account to book a **cheap car** of a test provider account. Keep the rental +
+   child seat + extra driver under €40, so that the fee is the €2 minimum.
+2. Log in as the provider and confirm the booking.
+3. As the client, go to *My Bookings* → **Pay the €2.00 service fee**.
+   - If this fails, read the `create-rubicon-payment` logs. The full Rubicon answer is logged, with its
+     `customCode` and `message`. This is where a refused `EUR` or a wrong ID would show.
+4. Pay on Rubicon's page with a real card. Check that:
+   - the browser comes back to `/myBookings?payment=success`;
+   - within a minute the booking shows **paid** and the contact details appear;
+   - both sides get the contact unlock email;
+   - the `rubicon-webhook` logs show `Booking paid`;
+   - `rubicon_payment` has `status = paid`.
+5. Optional: open a second link and cancel it on Rubicon's page. Check that the failure webhook
+   puts the booking in "payment failed" with a working "Pay" button again.
+6. Check that the €2 reached the Pago business account, and what commission was taken.
+7. Refund the test from the Pago business dashboard if wanted. Partial refunds may have a fee, see the price list.
+
+If the payment works but the booking stays unpaid, the webhook never arrived or was refused:
+- No `rubicon-webhook` log at all: Rubicon is calling another URL, or the webhook is not turned on.
+- A 401 in the log: the `ApiKey` doesn't match `RUBICON_WEBHOOK_API_KEY`.
 
 ## Checks
 
