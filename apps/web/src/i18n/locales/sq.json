@@ -1073,7 +1073,8 @@
         "search": "Kërko sipas emrit, markës, ose targës...",
         "allStatus": "Të Gjithë Statuset",
         "allTypes": "Të Gjithë Llojet",
-        "allTransmission": "Të Gjithë Transmisionet"
+        "allTransmission": "Të Gjithë Transmisionet",
+        "toggle": "Filtrat"
       },
       "results": "{{count}} makina të gjetura",
       "empty": {
@@ -1540,6 +1541,7 @@
   "sidebar": {
     "brand": "VizitoShqipërinë",
     "collapse": "Mbyll",
+    "openMenu": "Hap menunë",
     "home": "Kryefaqja",
     "apartments": {
       "title": "Apartamente",
@@ -1825,7 +1827,7 @@
     "priceTitle": "Përmbledhja e çmimit",
     "rental_one": "Qiraja ({{count}} ditë)",
     "rental_other": "Qiraja ({{count}} ditë)",
-    "serviceFee": "Tarifa e shërbimit (5%)",
+    "serviceFee": "Tarifa e shërbimit",
     "total": "Totali",
     "depositNote": "+ {{amount}} depozitë sigurie në marrje",
     "nextStepsTitle": "Çfarë ndodh më pas?",

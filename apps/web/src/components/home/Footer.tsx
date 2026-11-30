@@ -8,14 +8,18 @@ import {
   Youtube,
   Shield,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/context/ThemeContext";
 
 const Footer = () => {
   const { t } = useTranslation();
   const { isDark } = useTheme();
+  const { pathname } = useLocation();
   const currentYear = new Date().getFullYear();
+
+  // The dashboard is a full-height app with its own navigation: no site footer
+  if (pathname.startsWith("/dashboard")) return null;
 
   return (
     <footer

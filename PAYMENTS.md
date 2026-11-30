@@ -27,6 +27,35 @@ there's probably no IP allowlist. The username is the account's phone number **f
 (format `+355…B`). Rubicon has **no test environment**, so the
 integration is tested in production with a real payment of the €2 minimum (see "Real-money test" below).
 
+**First real test on 27 Nov 2026 (15:26):** prod accepted the call, and Rubicon **created the link** in EUR
+(`pp.pago.al/merchant-payment-form?h=…`, reference `261100059791`). But the response had
+`statusCode: 200`, while the documentation shows `0` for success. Our check only accepted `0`, so the link
+was refused and the client saw an error (502 `provider_error`). No money was taken and no row was saved.
+**Fixed** in `_shared/rubicon.ts`: `statusCode` 0 or 2xx with `succeeded: true` now counts as success.
+`create-rubicon-payment` must be redeployed (it bundles the shared file).
+
+**Second test, 27 Nov 2026 (15:37):** after the redeploy the link was created and saved (reference
+`261100059794`, €3.00 EUR) and the client paid on Pago's page. But **Rubicon never called
+`rubicon-webhook`**: no request at all in the function logs, so the booking stayed `pending`. The webhook is
+not yet set up on Rubicon's side. To do: give Rubicon the URL, the `PUT` method and the `ApiKey` value, and
+ask for both "paid" and "failed". For this payment, once Pago shows it as received, the "paid" call can be
+replayed by hand with the same body Rubicon would send (`ReferenceNumber`, `Identifier`, `Status: "paid"`).
+
+**30 Nov 2026:** the owner confirmed the €3 left the client's card and reached the business account. The
+logs still show **zero** calls from Rubicon to `rubicon-webhook` (or any other path) since 27 Nov, so the
+problem is on Rubicon's side: the webhook isn't set up. Careful: `expire-bookings` cancels a confirmed booking
+still `pending` payment once its start date arrives, so a paid booking must be marked paid before that.
+
+**30 Nov 2026, 13:38 UTC: manual replay OK.** The owner sent the "paid" call for `261100059794` by hand
+(same body and `ApiKey` header Rubicon would use). The webhook answered 200: the payment row and the booking
+are `paid`, and both contact-unlock emails were sent. **The whole flow works on prod.** The only thing left is
+on Rubicon's side: set up the webhook so this happens on its own. Until then, after every real payment, check it
+in Pago, then replay "paid" for its reference with
+`powershell -ExecutionPolicy Bypass -File "C:\Users\wolow\Desktop\Flavi\albania-wanderlust-page\scripts\rubicon-replay-paid.ps1"`
+(or `scripts\rubicon-replay-paid.ps1` when the terminal is already in the project folder). It asks for the reference and the
+`RUBICON_WEBHOOK_API_KEY` value. A 200 answer means done; 404 means an unknown reference; 401 means a wrong key.
+Do it before the booking's start date, or `expire-bookings` cancels it that night.
+
 Done:
 - PayPal and Stripe code removed.
 - Rubicon integration written: both edge functions, the migration, the Pay button and the return handling.

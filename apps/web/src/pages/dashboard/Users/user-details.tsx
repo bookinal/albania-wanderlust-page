@@ -294,7 +294,7 @@ function UserDetails() {
     return (
       <div
         style={{ background: tk.pageBg }}
-        className="-m-8 flex min-h-[calc(100vh)] items-center justify-center"
+        className="-m-4 md:-m-8 flex min-h-[calc(100vh)] items-center justify-center"
       >
         <Loader2 className="h-8 w-8 animate-spin text-[#e41e20]" />
       </div>
@@ -306,7 +306,7 @@ function UserDetails() {
     return (
       <div
         style={{ background: tk.pageBg, color: tk.pageText }}
-        className="-m-8 flex min-h-[calc(100vh)] flex-col items-center justify-center gap-4"
+        className="-m-4 md:-m-8 flex min-h-[calc(100vh)] flex-col items-center justify-center gap-4"
       >
         <AlertCircle className="h-10 w-10 text-red-400" />
         <p className="text-sm" style={{ color: tk.mutedText }}>
@@ -329,7 +329,7 @@ function UserDetails() {
     <>
       <div
         style={{ background: tk.pageBg, color: tk.pageText }}
-        className="-m-8 min-h-[calc(100vh)]"
+        className="-m-4 md:-m-8 min-h-[calc(100vh)]"
       >
         {/* ── Header ── */}
         <div

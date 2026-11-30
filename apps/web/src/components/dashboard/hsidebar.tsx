@@ -1,5 +1,5 @@
 // Rewritten full component/module
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTheme } from "@/context/ThemeContext";
 import {
   Sidebar,
@@ -8,7 +8,7 @@ import {
   SubMenu,
   sidebarClasses,
 } from "react-pro-sidebar";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   LayoutDashboard,
@@ -26,6 +26,7 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
+  Menu as MenuIcon,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -143,7 +144,16 @@ const Hsidebar = ({ children }) => {
   const { t } = useTranslation();
   const { isDark } = useTheme();
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(true);
+  // Below the md breakpoint the sidebar becomes an off-canvas drawer
+  const [isMobile, setIsMobile] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Close the drawer once a link is followed
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
 
   // Get user role
   const userRole = user?.role?.toLowerCase();
@@ -308,10 +318,17 @@ const Hsidebar = ({ children }) => {
       });
   };
 
+  // The drawer always shows the labels; collapsing only applies on larger screens
+  const isCollapsed = collapsed && !isMobile;
+
   return (
     <div className="flex h-screen">
       <Sidebar
-        collapsed={collapsed}
+        collapsed={isCollapsed}
+        breakPoint="md"
+        onBreakPoint={setIsMobile}
+        toggled={drawerOpen}
+        onBackdropClick={() => setDrawerOpen(false)}
         transitionDuration={300}
         width="280px"
         collapsedWidth="80px"
@@ -325,9 +342,9 @@ const Hsidebar = ({ children }) => {
       >
         {/* Logo Section */}
         <div
-          className={`min-h-20 flex items-center ${collapsed ? "justify-center p-6" : "justify-between p-6"}`}
+          className={`min-h-20 flex items-center ${isCollapsed ? "justify-center p-6" : "justify-between p-6"}`}
         >
-          {!collapsed ? (
+          {!isCollapsed ? (
             <div className="flex items-center gap-3">
               <MapPin size={32} style={{ color: COLORS.primary }} />
 
@@ -348,36 +365,69 @@ const Hsidebar = ({ children }) => {
           </Menu>
         </div>
 
-        {/* Toggle Button */}
-        <div
-          className={`
-            p-4 border-t border-gray-800 flex
-            ${collapsed ? "justify-center" : "justify-end"}
-          `}
-        >
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            style={{
-              background: COLORS.primaryGradient,
-              border: `1px solid ${COLORS.primaryDark}`,
-              color: COLORS.textLight,
-            }}
-            className="rounded-lg p-2.5 flex items-center gap-2 transition-all duration-200 font-medium"
+        {/* Toggle Button (the drawer closes with its backdrop instead) */}
+        {!isMobile && (
+          <div
+            className={`
+              p-4 border-t border-gray-800 flex
+              ${isCollapsed ? "justify-center" : "justify-end"}
+            `}
           >
-            {collapsed ? (
-              <ChevronRight size={18} />
-            ) : (
-              <>
-                <ChevronLeft size={18} />
-                <span>{t("sidebar.collapse")}</span>
-              </>
-            )}
-          </button>
-        </div>
+            <button
+              onClick={() => setCollapsed(!collapsed)}
+              style={{
+                background: COLORS.primaryGradient,
+                border: `1px solid ${COLORS.primaryDark}`,
+                color: COLORS.textLight,
+              }}
+              className="rounded-lg p-2.5 flex items-center gap-2 transition-all duration-200 font-medium"
+            >
+              {isCollapsed ? (
+                <ChevronRight size={18} />
+              ) : (
+                <>
+                  <ChevronLeft size={18} />
+                  <span>{t("sidebar.collapse")}</span>
+                </>
+              )}
+            </button>
+          </div>
+        )}
       </Sidebar>
 
-      {/* Main Content Area */}
-      <main className="flex-1 p-8 overflow-y-auto" style={{ background: isDark ? "#0d0d0d" : "#f5f4f1" }}>{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Mobile top bar: opens the sidebar drawer */}
+        {isMobile && (
+          <header
+            className="flex h-14 shrink-0 items-center gap-3 px-4"
+            style={{
+              background: COLORS.sidebarBg,
+              borderBottom: `1px solid ${COLORS.sidebarBorder}`,
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label={t("sidebar.openMenu", "Open menu")}
+              className="-ml-2 rounded-lg p-2 text-white transition-colors hover:bg-white/10"
+            >
+              <MenuIcon size={22} />
+            </button>
+            <MapPin size={22} style={{ color: COLORS.primary }} />
+            <span className="text-base font-semibold text-white">
+              {t("sidebar.brand")}
+            </span>
+          </header>
+        )}
+
+        {/* Main Content Area */}
+        <main
+          className="flex-1 overflow-y-auto p-4 md:p-8"
+          style={{ background: isDark ? "#0d0d0d" : "#f5f4f1" }}
+        >
+          {children}
+        </main>
+      </div>
     </div>
   );
 };

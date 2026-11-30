@@ -177,7 +177,7 @@ function UserManagement() {
   };
 
   return (
-    <div className="-m-8 min-h-[calc(100vh)]" style={{ background: tk.pageBg, color: tk.pageText }}>
+    <div className="-m-4 md:-m-8 min-h-[calc(100vh)]" style={{ background: tk.pageBg, color: tk.pageText }}>
         {/* Header */}
         <div
           className="relative overflow-hidden px-6 py-8 md:px-10"

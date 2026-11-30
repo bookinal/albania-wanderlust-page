@@ -99,26 +99,29 @@ export const CarRentalConditions: React.FC<CarRentalConditionsProps> = ({
 
   return (
     <div>
+      {/* 2 columns from phones up. Phones swap the icon circle for a small
+          icon next to the label, to leave the text room. */}
       <div
-        className={`grid gap-3 ${compact ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"}`}
+        className={`grid grid-cols-2 gap-2 sm:gap-3 ${compact ? "" : "lg:grid-cols-3"}`}
       >
         {items.map(({ icon: Icon, label, value }) => (
           <div
             key={label}
             style={{ background: tk.statBg, border: `1px solid ${tk.statBorder}` }}
-            className={`flex items-center gap-3 rounded-xl ${compact ? "p-3" : "p-4"}`}
+            className={`flex items-center gap-3 rounded-xl p-2.5 sm:p-3 ${compact ? "" : "sm:p-4"}`}
           >
             <div
-              className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+              className="hidden w-9 h-9 rounded-full items-center justify-center flex-shrink-0 sm:flex"
               style={{ background: tk.brandSoftStrong }}
             >
               <Icon size={18} style={{ color: tk.brand }} />
             </div>
             <div className="min-w-0">
-              <p style={{ color: tk.mutedText }} className="text-xs font-medium">
+              <p style={{ color: tk.mutedText }} className="flex items-start gap-1 text-xs font-medium">
+                <Icon size={13} className="mt-px shrink-0 sm:hidden" style={{ color: tk.brand }} />
                 {label}
               </p>
-              <p style={{ color: tk.pageText }} className="font-semibold">
+              <p style={{ color: tk.pageText }} className="text-sm font-semibold sm:text-base">
                 {value}
               </p>
             </div>

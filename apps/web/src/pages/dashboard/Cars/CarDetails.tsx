@@ -37,6 +37,43 @@ import Swal from "sweetalert2";
 import { getCarById, updateCar } from "@/services/api/carService";
 import { useTheme } from "@/context/ThemeContext";
 
+const CAR_BRANDS = ["Acura","Alfa Romeo","Aston Martin","Audi","Bentley","BMW","Buick","Cadillac","Chevrolet","Chrysler","Citroën","Dodge","Ferrari","Fiat","Ford","Genesis","GMC","Honda","Hyundai","Infiniti","Jaguar","Jeep","Kia","Lamborghini","Land Rover","Lexus","Lincoln","Lotus","Maserati","Mazda","McLaren","Mercedes-Benz","Mini","Mitsubishi","Nissan","Peugeot","Porsche","Ram","Renault","Rolls-Royce","Saab","Seat","Skoda","Smart","Subaru","Suzuki","Tesla","Toyota","Volkswagen","Volvo","Other"];
+
+interface SectionProps {
+  title?: string;
+  icon?: React.ReactNode;
+  /** No inner padding (the gallery fills the card) */
+  flush?: boolean;
+  children: React.ReactNode;
+}
+
+/** One card of the page: tighter padding on phones. */
+const Section = ({ title, icon, flush, children }: SectionProps) => (
+  <section
+    className={`min-w-0 rounded-xl border border-[#ede9e5] bg-white dark:border-white/[0.07] dark:bg-white/[0.025] ${
+      flush ? "overflow-hidden" : "p-4 sm:p-6"
+    }`}
+  >
+    {title && (
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-[#111115] dark:text-white sm:mb-5 sm:text-xl">
+        {icon}
+        {title}
+      </h2>
+    )}
+    {children}
+  </section>
+);
+
+/** Label (with icon) above a value or an input. */
+const Field = ({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) => (
+  <div className="min-w-0">
+    <p className="mb-1.5 flex items-center gap-1.5 text-[13px] text-[#6b6663] dark:text-white/55">
+      {icon} {label}
+    </p>
+    {children}
+  </div>
+);
+
 const CarDetails = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
@@ -224,433 +261,443 @@ const CarDetails = () => {
     );
   }
 
+  const ghostButton =
+    "inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#ddd9d5] px-4 py-2.5 font-medium text-[#44403c] disabled:opacity-60 dark:border-white/10 dark:text-white/70";
+  const primaryButton =
+    "inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#E8192C] px-4 py-2.5 font-semibold text-white disabled:opacity-70";
+
+  const cancelButton = (
+    <button type="button" onClick={handleCancel} disabled={saving} className={ghostButton}>
+      <X size={16} /> {t("cars.carDetails.buttons.cancel")}
+    </button>
+  );
+  const saveButton = (
+    <button type="button" onClick={handleSave} disabled={saving} className={primaryButton}>
+      {saving ? (
+        <><Loader2 className="animate-spin" size={16} /> {t("cars.carDetails.buttons.saving")}</>
+      ) : (
+        <><Save size={16} /> {t("cars.carDetails.buttons.saveChanges")}</>
+      )}
+    </button>
+  );
+
+  // Viewing: 2 short values per row even on phones. Editing: inputs get the full width on phones.
+  const fieldGrid = `grid gap-4 sm:gap-6 ${isEditing ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2"}`;
+  const valueClass = "text-[#44403c] dark:text-white/70";
+  const strongValueClass = "text-lg font-bold text-[#111115] dark:text-white";
+  const helpText = (text: string) => <p style={{ fontSize: 12, color: tk.mutedText, marginTop: 4 }}>{text}</p>;
+
   return (
-    <div style={{ background: tk.pageBg, minHeight: '100vh', color: tk.pageText, padding: '24px' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          {/* Header */}
-          <div style={{ marginBottom: 32, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-            <div>
-              <button
-                onClick={() => navigate("/dashboard/carsList")}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 16, background: 'transparent', border: 'none', cursor: 'pointer', color: tk.dimText, fontSize: 14 }}
-              >
-                <ArrowLeft size={16} /> Back to Cars
-              </button>
-              <h1 style={{ fontSize: 30, fontWeight: 700, margin: 0 }}>
-                {isEditing ? t("cars.carDetails.headers.edit") : t("cars.carDetails.headers.details")}
-              </h1>
-              <p style={{ color: tk.mutedText, fontSize: 16, marginTop: 4 }}>
-                {isEditing ? t("cars.carDetails.headers.editSubtitle") : t("cars.carDetails.headers.detailsSubtitle")}
-              </p>
-            </div>
+    <div className="mx-auto max-w-[1200px]" style={{ color: tk.pageText }}>
+      {/* Header */}
+      <div className="mb-5 flex items-start justify-between gap-3 sm:mb-8">
+        <div className="min-w-0">
+          <button
+            type="button"
+            onClick={() => navigate("/dashboard/carsList")}
+            className="mb-3 inline-flex items-center gap-1.5 text-sm sm:mb-4"
+            style={{ color: tk.dimText }}
+          >
+            <ArrowLeft size={16} /> {t("cars.carDetails.notFound.backButton")}
+          </button>
+          <h1 className="text-2xl font-bold sm:text-[30px]">
+            {isEditing ? t("cars.carDetails.headers.edit") : t("cars.carDetails.headers.details")}
+          </h1>
+          <p className="mt-1 hidden sm:block" style={{ color: tk.mutedText }}>
+            {isEditing ? t("cars.carDetails.headers.editSubtitle") : t("cars.carDetails.headers.detailsSubtitle")}
+          </p>
+        </div>
 
-            <div style={{ display: 'flex', gap: 12 }}>
-              {isEditing ? (
-                <>
-                  <button
-                    onClick={handleCancel}
-                    disabled={saving}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 18px', borderRadius: 8, background: 'transparent', border: `1px solid ${tk.ghostBtnBorder}`, color: tk.ghostBtnText, cursor: 'pointer', fontWeight: 500 }}
-                  >
-                    <X size={16} /> {t("cars.carDetails.buttons.cancel")}
-                  </button>
-                  <button
-                    onClick={handleSave}
-                    disabled={saving}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 18px', borderRadius: 8, background: tk.primaryBtnBg, color: tk.primaryBtnText, border: 'none', cursor: 'pointer', fontWeight: 600, opacity: saving ? 0.7 : 1 }}
-                  >
-                    {saving ? <><Loader2 className="animate-spin" size={16} /> {t("cars.carDetails.buttons.saving")}</> : <><Save size={16} /> {t("cars.carDetails.buttons.saveChanges")}</>}
-                  </button>
-                </>
-              ) : (
-                <button
-                  onClick={handleEdit}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 18px', borderRadius: 8, background: tk.primaryBtnBg, color: tk.primaryBtnText, border: 'none', cursor: 'pointer', fontWeight: 600 }}
-                >
-                  <Edit size={16} /> {t("cars.carDetails.buttons.editCar")}
-                </button>
-              )}
-            </div>
+        {isEditing ? (
+          // Phones get the sticky bar at the bottom instead
+          <div className="hidden shrink-0 gap-3 md:flex">
+            {cancelButton}
+            {saveButton}
           </div>
+        ) : (
+          <button type="button" onClick={handleEdit} className={`${primaryButton} shrink-0 self-end sm:self-start`}>
+            <Edit size={16} /> {t("cars.carDetails.buttons.editCar")}
+          </button>
+        )}
+      </div>
 
-          {/* Main Content */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 32 }}>
-            {/* Left Column */}
-            <div>
-              {/* Image / Gallery */}
-              <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, overflow: 'hidden', marginBottom: 24 }}>
-                {isEditing ? (
-                  <div style={{ padding: 16 }}>
-                    <ImageUpload
-                      propertyType="Car"
-                      disableUpload={true}
-                      onImagesSelected={(files) => setNewImageFiles(files)}
-                      selectedFiles={newImageFiles}
-                      onRemoveFile={(index) => setNewImageFiles((prev) => prev.filter((_, i) => i !== index))}
-                      existingImages={formData.imageUrls}
-                      onRemoveExisting={(url) => setFormData((prev) => ({ ...prev, imageUrls: prev.imageUrls?.filter((img) => img !== url) }))}
-                      maxImages={10}
-                      isLoading={saving}
-                    />
-                  </div>
-                ) : (
-                  <div style={{ position: 'relative' }}>
-                    {car.imageUrls && car.imageUrls.length > 0 ? (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gridTemplateRows: 'repeat(2, 1fr)', gap: 4, height: 300 }}>
-                        <div
-                          style={{
-                            backgroundImage: `url(${car.imageUrls[0]})`,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                            gridColumn: car.imageUrls.length === 1 ? '1 / span 4' : '1 / span 2',
-                            gridRow: '1 / span 2',
-                          }}
-                        />
-                        {car.imageUrls.slice(1, 5).map((url, idx) => (
-                          <div key={idx} style={{ backgroundImage: `url(${url})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-                        ))}
-                        {car.imageUrls.length > 5 && (
-                          <div style={{ position: 'absolute', bottom: 16, right: 16, background: 'rgba(255,255,255,0.9)', backdropFilter: 'blur(4px)', padding: '4px 12px', borderRadius: 20, fontSize: 13, fontWeight: 500 }}>
-                            +{car.imageUrls.length - 5} photos
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div style={{ height: 256, background: tk.cardBg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: tk.mutedText }}>
-                        <div style={{ textAlign: 'center' }}>
-                          <ImageIcon style={{ width: 48, height: 48, margin: '0 auto 8px', opacity: 0.5 }} />
-                          <p>No images available</p>
-                        </div>
-                      </div>
-                    )}
+      {/* Main Content: one column on phones/tablets, 1/3 + 2/3 on large screens */}
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-8">
+        {/* Left Column */}
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+          {/* Image / Gallery */}
+          <Section flush>
+            {isEditing ? (
+              <div className="p-4">
+                <ImageUpload
+                  propertyType="Car"
+                  disableUpload={true}
+                  onImagesSelected={(files) => setNewImageFiles(files)}
+                  selectedFiles={newImageFiles}
+                  onRemoveFile={(index) => setNewImageFiles((prev) => prev.filter((_, i) => i !== index))}
+                  existingImages={formData.imageUrls}
+                  onRemoveExisting={(url) => setFormData((prev) => ({ ...prev, imageUrls: prev.imageUrls?.filter((img) => img !== url) }))}
+                  maxImages={10}
+                  isLoading={saving}
+                />
+              </div>
+            ) : car.imageUrls && car.imageUrls.length > 0 ? (
+              <div className="relative grid h-[220px] grid-cols-4 grid-rows-2 gap-1 sm:h-[300px]">
+                <div
+                  className="bg-cover bg-center"
+                  style={{
+                    backgroundImage: `url(${car.imageUrls[0]})`,
+                    gridColumn: car.imageUrls.length === 1 ? "1 / span 4" : "1 / span 2",
+                    gridRow: "1 / span 2",
+                  }}
+                />
+                {car.imageUrls.slice(1, 5).map((url, idx) => (
+                  <div key={idx} className="bg-cover bg-center" style={{ backgroundImage: `url(${url})` }} />
+                ))}
+                {car.imageUrls.length > 5 && (
+                  <div className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-[13px] font-medium text-[#111115] backdrop-blur-sm">
+                    +{car.imageUrls.length - 5} photos
                   </div>
                 )}
               </div>
+            ) : (
+              <div className="flex h-56 items-center justify-center text-center" style={{ color: tk.mutedText }}>
+                <div>
+                  <ImageIcon className="mx-auto mb-2 h-12 w-12 opacity-50" />
+                  <p>No images available</p>
+                </div>
+              </div>
+            )}
+          </Section>
 
-              {/* Status */}
-              <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, padding: 24, marginBottom: 24 }}>
-                <p style={{ fontSize: 13, fontWeight: 500, color: tk.labelText, marginBottom: 8 }}>{t("cars.carDetails.sections.status")}</p>
+          {/* Status */}
+          <Section>
+            <p className="mb-2 text-[13px] font-medium" style={{ color: tk.labelText }}>
+              {t("cars.carDetails.sections.status")}
+            </p>
+            {isEditing ? (
+              <select name="status" value={formData.status || "available"} onChange={handleChange} style={selectStyle}>
+                <option value="available" style={{ background: tk.optionBg }}>Available</option>
+                <option value="rented" style={{ background: tk.optionBg }}>Rented</option>
+                <option value="maintenance" style={{ background: tk.optionBg }}>Maintenance</option>
+              </select>
+            ) : (
+              <span
+                className="inline-block rounded-full px-4 py-1.5 text-[13px] font-bold uppercase tracking-wider text-white"
+                style={{ background: car.status === "available" ? "#10b981" : car.status === "rented" ? "#3b82f6" : "#f59e0b" }}
+              >
+                {car.status}
+              </span>
+            )}
+          </Section>
+
+          {/* Availability Calendar */}
+          <Section>
+            <AvailabilityCalendar propertyId={parseInt(id!)} propertyType="car" />
+          </Section>
+        </div>
+
+        {/* Right Column */}
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+          {/* Basic Information */}
+          <Section title={t("cars.carDetails.sections.basicInfo")}>
+            <div className={fieldGrid}>
+              <Field icon={<CarIcon size={14} style={{ color: "#E8192C" }} />} label={t("cars.carDetails.fields.carName")}>
                 {isEditing ? (
-                  <select name="status" value={formData.status || "available"} onChange={handleChange} style={selectStyle}>
-                    <option value="available" style={{ background: tk.optionBg }}>Available</option>
-                    <option value="rented" style={{ background: tk.optionBg }}>Rented</option>
-                    <option value="maintenance" style={{ background: tk.optionBg }}>Maintenance</option>
+                  <input id="name" name="name" value={formData.name || ""} onChange={handleChange} style={{ ...inputStyle, fontSize: 16, fontWeight: 600 }} />
+                ) : (
+                  <p className="text-base font-semibold text-[#111115] dark:text-white">{car.name}</p>
+                )}
+              </Field>
+              <Field icon={<Star size={14} style={{ color: "#f59e0b" }} />} label={t("cars.carDetails.fields.brand")}>
+                {isEditing ? (
+                  <select name="brand" value={formData.brand || ""} onChange={handleChange} style={selectStyle}>
+                    <option value="" disabled style={{ background: tk.optionBg }}>{t("cars.carDetails.fields.selectBrand")}</option>
+                    {CAR_BRANDS.map((b) => (
+                      <option key={b} value={b} style={{ background: tk.optionBg }}>{b}</option>
+                    ))}
                   </select>
                 ) : (
-                  <span style={{
-                    display: 'inline-block', padding: '6px 16px', borderRadius: 20, fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em',
-                    background: car.status === 'available' ? '#10b981' : car.status === 'rented' ? '#3b82f6' : '#f59e0b',
-                    color: '#ffffff',
-                  }}>
-                    {car.status}
-                  </span>
+                  <p className={valueClass}>{car.brand}</p>
                 )}
-              </div>
-
-              {/* Availability Calendar */}
-              <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, padding: 24 }}>
-                <AvailabilityCalendar propertyId={parseInt(id!)} propertyType="car" />
-              </div>
-            </div>
-
-            {/* Right Column */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-              {/* Basic Information */}
-              <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, padding: 24 }}>
-                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 24, color: tk.pageText }}>{t("cars.carDetails.sections.basicInfo")}</h2>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-                  {/* Name */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <CarIcon size={14} style={{ color: '#E8192C' }} /> {t("cars.carDetails.fields.carName")}
-                    </p>
-                    {isEditing ? <input id="name" name="name" value={formData.name || ""} onChange={handleChange} style={{ ...inputStyle, fontSize: 16, fontWeight: 600 }} /> : <p style={{ fontSize: 16, fontWeight: 600, color: tk.pageText }}>{car.name}</p>}
-                  </div>
-                  {/* Brand */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Star size={14} style={{ color: '#f59e0b' }} /> {t("cars.carDetails.fields.brand")}
-                    </p>
-                    {isEditing ? (
-                      <select name="brand" value={formData.brand || ""} onChange={handleChange} style={selectStyle}>
-                        <option value="" disabled style={{ background: tk.optionBg }}>{t("cars.carDetails.fields.selectBrand")}</option>
-                        {["Acura","Alfa Romeo","Aston Martin","Audi","Bentley","BMW","Buick","Cadillac","Chevrolet","Chrysler","Citroën","Dodge","Ferrari","Fiat","Ford","Genesis","GMC","Honda","Hyundai","Infiniti","Jaguar","Jeep","Kia","Lamborghini","Land Rover","Lexus","Lincoln","Lotus","Maserati","Mazda","McLaren","Mercedes-Benz","Mini","Mitsubishi","Nissan","Peugeot","Porsche","Ram","Renault","Rolls-Royce","Saab","Seat","Skoda","Smart","Subaru","Suzuki","Tesla","Toyota","Volkswagen","Volvo","Other"].map(b => (
-                          <option key={b} value={b} style={{ background: tk.optionBg }}>{b}</option>
-                        ))}
-                      </select>
-                    ) : <p style={{ color: tk.dimText }}>{car.brand}</p>}
-                  </div>
-                  {/* Type */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Settings size={14} style={{ color: tk.mutedText }} /> {t("cars.carDetails.fields.type")}
-                    </p>
-                    {isEditing ? (
-                      <select name="type" value={formData.type || ""} onChange={handleChange} style={selectStyle}>
-                        {["Sedan","SUV","Sports"].map(t => <option key={t} value={t} style={{ background: tk.optionBg }}>{t}</option>)}
-                      </select>
-                    ) : <p style={{ color: tk.dimText }}>{car.type}</p>}
-                  </div>
-                  {/* Year */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Calendar size={14} style={{ color: tk.mutedText }} /> {t("cars.carDetails.fields.year")}
-                    </p>
-                    {isEditing ? <input name="year" type="number" min="1900" max="2100" value={formData.year || 0} onChange={handleChange} style={inputStyle} /> : <p style={{ color: tk.dimText }}>{car.year}</p>}
-                  </div>
-                  {/* Transmission */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Settings size={14} style={{ color: tk.mutedText }} /> {t("cars.carDetails.fields.transmission")}
-                    </p>
-                    {isEditing ? (
-                      <select name="transmission" value={formData.transmission || ""} onChange={handleChange} style={selectStyle}>
-                        <option value="Manual" style={{ background: tk.optionBg }}>Manual</option>
-                        <option value="Automatic" style={{ background: tk.optionBg }}>Automatic</option>
-                      </select>
-                    ) : <p style={{ color: tk.dimText }}>{car.transmission}</p>}
-                  </div>
-                  {/* Fuel Type */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Fuel size={14} style={{ color: tk.mutedText }} /> {t("cars.carDetails.fields.fuelType")}
-                    </p>
-                    {isEditing ? (
-                      <select name="fuelType" value={formData.fuelType || ""} onChange={handleChange} style={selectStyle}>
-                        {["Petrol","Diesel","Hybrid","Electric"].map(f => <option key={f} value={f} style={{ background: tk.optionBg }}>{f}</option>)}
-                      </select>
-                    ) : <p style={{ color: tk.dimText }}>{car.fuelType}</p>}
-                  </div>
-                  {/* Horse Power (optional) */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Gauge size={14} style={{ color: tk.mutedText }} /> {t("cars.carDetails.fields.horsePower")}
-                    </p>
-                    {isEditing ? (
-                      <>
-                        <input name="horsePower" type="number" min="1" max="2000" step="1" value={formData.horsePower ?? ""} onChange={handleChange} placeholder="110" style={inputStyle} />
-                        <p style={{ fontSize: 12, color: tk.mutedText, marginTop: 4 }}>{t("cars.addCarDialog.form.horsePowerHelp")}</p>
-                      </>
-                    ) : <p style={{ color: tk.dimText }}>{car.horsePower ? t("searchResults.cars.horsePowerValue", { count: car.horsePower }) : t("searchResults.cars.notSpecified")}</p>}
-                  </div>
-                  {/* Base Price */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Euro size={14} style={{ color: '#10b981' }} /> {t("cars.carDetails.fields.basePrice")}
-                    </p>
-                    {isEditing ? (
-                      <>
-                        <input name="pricePerDay" type="number" min="0" value={formData.pricePerDay || 0} onChange={handleChange} style={inputStyle} />
-                        <p style={{ fontSize: 12, color: tk.mutedText, marginTop: 4 }}>{t("cars.carDetails.fields.priceHelp")}</p>
-                      </>
-                    ) : <p style={{ fontSize: 18, fontWeight: 700, color: tk.pageText }}>€{car.pricePerDay}</p>}
-                  </div>
-                  {/* Child Seat Add-on */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Baby size={14} style={{ color: '#3b82f6' }} /> {t("cars.carDetails.fields.childSeatPrice", "Child seat (€ per day)")}
-                    </p>
-                    {isEditing ? (
-                      <>
-                        <input name="childSeatPrice" type="number" min="0" value={formData.childSeatPrice ?? 0} onChange={handleChange} style={inputStyle} />
-                        <p style={{ fontSize: 12, color: tk.mutedText, marginTop: 4 }}>{t("cars.carDetails.fields.childSeatPriceHelp", "Optional price per rental day for a child seat. 0 means not offered.")}</p>
-                      </>
-                    ) : <p style={{ fontSize: 18, fontWeight: 700, color: tk.pageText }}>{car.childSeatPrice > 0 ? t("common.pricePerDay", { price: car.childSeatPrice }) : t("cars.carDetails.fields.notOffered", "Not offered")}</p>}
-                  </div>
-                  {/* Additional Driver Add-on */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <UserPlus size={14} style={{ color: '#3b82f6' }} /> {t("cars.carDetails.fields.additionalDriverPrice", "Add Additional Driver")}
-                    </p>
-                    {isEditing ? (
-                      <>
-                        <input name="additionalDriverPrice" type="number" min="0" value={formData.additionalDriverPrice ?? 0} onChange={handleChange} style={inputStyle} />
-                        <p style={{ fontSize: 12, color: tk.mutedText, marginTop: 4 }}>{t("cars.carDetails.fields.additionalDriverPriceHelp", "Optional price for an additional driver. 0 means not offered.")}</p>
-                      </>
-                    ) : <p style={{ fontSize: 18, fontWeight: 700, color: tk.pageText }}>{car.additionalDriverPrice > 0 ? `€${car.additionalDriverPrice}` : t("cars.carDetails.fields.notOffered", "Not offered")}</p>}
-                  </div>
-                </div>
-              </div>
-
-              {/* Insurance Plans */}
-              <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, padding: 24 }}>
-                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 12, color: tk.pageText, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <ShieldCheck size={20} style={{ color: '#3b82f6' }} /> {t("insurance.title")}
-                </h2>
+              </Field>
+              <Field icon={<Settings size={14} style={{ color: tk.mutedText }} />} label={t("cars.carDetails.fields.type")}>
                 {isEditing ? (
-                  <InsurancePlansPicker
-                    selectedIds={insurancePlanIds}
-                    onChange={setInsurancePlanIds}
-                    inputStyle={inputStyle}
-                    selectStyle={selectStyle}
-                    labelColor={tk.labelText}
-                    mutedColor={tk.mutedText}
-                    optionBg={tk.optionBg}
-                    borderColor={tk.inputBorder}
-                    rowBg={tk.inputBg}
-                    disabled={saving}
-                    showTitle={false}
-                  />
-                ) : car.insurancePlans && car.insurancePlans.length > 0 ? (
-                  <InsurancePlansTable plans={car.insurancePlans} tk={getBookingThemeTokens({ isDark, isBlue: false })} />
+                  <select name="type" value={formData.type || ""} onChange={handleChange} style={selectStyle}>
+                    {["Sedan", "SUV", "Sports"].map((type) => <option key={type} value={type} style={{ background: tk.optionBg }}>{type}</option>)}
+                  </select>
                 ) : (
-                  <p style={{ color: tk.mutedText, fontSize: 14 }}>
-                    {t("insurance.noPlansOnCar")}
+                  <p className={valueClass}>{car.type}</p>
+                )}
+              </Field>
+              <Field icon={<Calendar size={14} style={{ color: tk.mutedText }} />} label={t("cars.carDetails.fields.year")}>
+                {isEditing ? (
+                  <input name="year" type="number" min="1900" max="2100" value={formData.year || 0} onChange={handleChange} style={inputStyle} />
+                ) : (
+                  <p className={valueClass}>{car.year}</p>
+                )}
+              </Field>
+              <Field icon={<Settings size={14} style={{ color: tk.mutedText }} />} label={t("cars.carDetails.fields.transmission")}>
+                {isEditing ? (
+                  <select name="transmission" value={formData.transmission || ""} onChange={handleChange} style={selectStyle}>
+                    <option value="Manual" style={{ background: tk.optionBg }}>Manual</option>
+                    <option value="Automatic" style={{ background: tk.optionBg }}>Automatic</option>
+                  </select>
+                ) : (
+                  <p className={valueClass}>{car.transmission}</p>
+                )}
+              </Field>
+              <Field icon={<Fuel size={14} style={{ color: tk.mutedText }} />} label={t("cars.carDetails.fields.fuelType")}>
+                {isEditing ? (
+                  <select name="fuelType" value={formData.fuelType || ""} onChange={handleChange} style={selectStyle}>
+                    {["Petrol", "Diesel", "Hybrid", "Electric"].map((f) => <option key={f} value={f} style={{ background: tk.optionBg }}>{f}</option>)}
+                  </select>
+                ) : (
+                  <p className={valueClass}>{car.fuelType}</p>
+                )}
+              </Field>
+              {/* Horse Power (optional) */}
+              <Field icon={<Gauge size={14} style={{ color: tk.mutedText }} />} label={t("cars.carDetails.fields.horsePower")}>
+                {isEditing ? (
+                  <>
+                    <input name="horsePower" type="number" min="1" max="2000" step="1" value={formData.horsePower ?? ""} onChange={handleChange} placeholder="110" style={inputStyle} />
+                    {helpText(t("cars.addCarDialog.form.horsePowerHelp"))}
+                  </>
+                ) : (
+                  <p className={valueClass}>
+                    {car.horsePower ? t("searchResults.cars.horsePowerValue", { count: car.horsePower }) : t("searchResults.cars.notSpecified")}
                   </p>
                 )}
-              </div>
-
-              {/* Rental Conditions */}
-              <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, padding: 24 }}>
-                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 24, color: tk.pageText }}>{t("cars.rentalTerms.title")}</h2>
+              </Field>
+              <Field icon={<Euro size={14} style={{ color: "#10b981" }} />} label={t("cars.carDetails.fields.basePrice")}>
                 {isEditing ? (
-                  <CarRentalTermsFields
-                    value={getCarRentalTerms(formData)}
-                    onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
-                    inputStyle={inputStyle}
-                    selectStyle={selectStyle}
-                    labelColor={tk.labelText}
-                    mutedColor={tk.mutedText}
-                    optionBg={tk.optionBg}
-                    disabled={saving}
-                    showTitle={false}
-                  />
+                  <>
+                    <input name="pricePerDay" type="number" min="0" value={formData.pricePerDay || 0} onChange={handleChange} style={inputStyle} />
+                    {helpText(t("cars.carDetails.fields.priceHelp"))}
+                  </>
                 ) : (
-                  <CarRentalConditions car={car} tk={getBookingThemeTokens({ isDark, isBlue: false })} compact />
+                  <p className={strongValueClass}>€{car.pricePerDay}</p>
                 )}
-              </div>
-
-              {/* Monthly Pricing */}
-              <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, padding: 24 }}>
-                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 24, color: tk.pageText }}>{t("cars.carDetails.sections.monthlyPricing")}</h2>
+              </Field>
+              {/* Child Seat Add-on */}
+              <Field icon={<Baby size={14} style={{ color: "#3b82f6" }} />} label={t("cars.carDetails.fields.childSeatPrice", "Child seat (€ per day)")}>
                 {isEditing ? (
-                  <MonthlyPricingEditor prices={monthlyPrices} onChange={setMonthlyPrices} basePrice={formData.pricePerDay || 0} disabled={saving} />
+                  <>
+                    <input name="childSeatPrice" type="number" min="0" value={formData.childSeatPrice ?? 0} onChange={handleChange} style={inputStyle} />
+                    {helpText(t("cars.carDetails.fields.childSeatPriceHelp", "Optional price per rental day for a child seat. 0 means not offered."))}
+                  </>
                 ) : (
-                  <div>
-                    {monthlyPrices && monthlyPrices.length > 0 ? (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 12 }}>
-                        {MONTHS.map((month) => {
-                          const monthPrice = monthlyPrices.find((p) => p.month === month);
-                          const price = monthPrice?.pricePerDay ?? car.pricePerDay;
-                          const isDifferent = monthPrice && monthPrice.pricePerDay !== car.pricePerDay;
-                          return (
-                            <div key={month} style={{ padding: 12, borderRadius: 8, border: `1px solid ${isDifferent ? tk.seasonCellBorder : tk.baseCellBorder}`, background: isDifferent ? tk.seasonCellBg : tk.baseCellBg, textAlign: 'center' }}>
-                              <div style={{ fontSize: 11, fontWeight: 500, color: tk.mutedText, marginBottom: 4 }}>{MONTH_NAMES[month]}</div>
-                              <div style={{ fontSize: 18, fontWeight: 700, color: isDifferent ? tk.seasonCellText : tk.baseCellText }}>€{price}</div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p style={{ color: tk.mutedText }}>{t("cars.carDetails.pricing.noSeasonal", { price: car.pricePerDay })}</p>
-                    )}
-                  </div>
+                  <p className={strongValueClass}>
+                    {car.childSeatPrice > 0 ? t("common.pricePerDay", { price: car.childSeatPrice }) : t("cars.carDetails.fields.notOffered", "Not offered")}
+                  </p>
                 )}
-              </div>
-
-              {/* Vehicle Details */}
-              <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, padding: 24 }}>
-                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 24, color: tk.pageText }}>{t("cars.carDetails.sections.vehicleDetails")}</h2>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
-                  {/* Plate Number */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <CarIcon size={14} style={{ color: '#E8192C' }} /> {t("cars.carDetails.fields.plateNumber")}
-                    </p>
-                    {isEditing ? <input name="plateNumber" value={formData.plateNumber || ""} onChange={handleChange} style={inputStyle} /> : <p style={{ color: tk.dimText }}>{car.plateNumber}</p>}
-                  </div>
-                  {/* Pick Up Location */}
-                  <div>
-                    <p style={{ fontSize: 13, color: tk.labelText, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <MapPin size={14} style={{ color: '#E8192C' }} /> {t("cars.carDetails.fields.pickupLocation")}
-                    </p>
-                    {isEditing ? (
-                      <select name="pickUpLocation" value={formData.pickUpLocation || ""} onChange={handleChange} style={selectStyle}>
-                        {/* Keep a legacy free-text value selectable until it is changed */}
-                        {formData.pickUpLocation && !(CAR_PICKUP_LOCATIONS as readonly string[]).includes(formData.pickUpLocation) && (
-                          <option value={formData.pickUpLocation} style={{ background: tk.optionBg }}>{formData.pickUpLocation}</option>
-                        )}
-                        {CAR_PICKUP_LOCATIONS.map((location) => (
-                          <option key={location} value={location} style={{ background: tk.optionBg }}>{location}</option>
-                        ))}
-                      </select>
-                    ) : <p style={{ color: tk.dimText }}>{car.pickUpLocation}</p>}
-                  </div>
-                </div>
-              </div>
-
-              {/* Features */}
-              <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, padding: 24 }}>
-                <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16, color: tk.pageText }}>{t("cars.carDetails.sections.features")}</h2>
+              </Field>
+              {/* Additional Driver Add-on */}
+              <Field icon={<UserPlus size={14} style={{ color: "#3b82f6" }} />} label={t("cars.carDetails.fields.additionalDriverPrice", "Add Additional Driver")}>
                 {isEditing ? (
-                  <div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-                      {(formData.features || []).map((feature, index) => (
-                        <div key={index} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 12px', background: tk.featureChipBg, color: tk.featureChipText, borderRadius: 20, fontSize: 13, fontWeight: 500 }}>
-                          <span>{feature}</span>
-                          <button type="button" onClick={() => setFormData((prev) => ({ ...prev, features: prev.features.filter((_, i) => i !== index) }))} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'inherit', padding: 2, display: 'flex' }}>
-                            <X size={13} />
-                          </button>
-                        </div>
-                      ))}
+                  <>
+                    <input name="additionalDriverPrice" type="number" min="0" value={formData.additionalDriverPrice ?? 0} onChange={handleChange} style={inputStyle} />
+                    {helpText(t("cars.carDetails.fields.additionalDriverPriceHelp", "Optional price for an additional driver. 0 means not offered."))}
+                  </>
+                ) : (
+                  <p className={strongValueClass}>
+                    {car.additionalDriverPrice > 0 ? `€${car.additionalDriverPrice}` : t("cars.carDetails.fields.notOffered", "Not offered")}
+                  </p>
+                )}
+              </Field>
+            </div>
+          </Section>
+
+          {/* Insurance Plans */}
+          <Section title={t("insurance.title")} icon={<ShieldCheck size={20} style={{ color: "#3b82f6" }} />}>
+            {isEditing ? (
+              <InsurancePlansPicker
+                selectedIds={insurancePlanIds}
+                onChange={setInsurancePlanIds}
+                inputStyle={inputStyle}
+                selectStyle={selectStyle}
+                labelColor={tk.labelText}
+                mutedColor={tk.mutedText}
+                optionBg={tk.optionBg}
+                borderColor={tk.inputBorder}
+                rowBg={tk.inputBg}
+                disabled={saving}
+                showTitle={false}
+              />
+            ) : car.insurancePlans && car.insurancePlans.length > 0 ? (
+              <InsurancePlansTable plans={car.insurancePlans} tk={getBookingThemeTokens({ isDark, isBlue: false })} />
+            ) : (
+              <p className="text-sm" style={{ color: tk.mutedText }}>{t("insurance.noPlansOnCar")}</p>
+            )}
+          </Section>
+
+          {/* Rental Conditions */}
+          <Section title={t("cars.rentalTerms.title")}>
+            {isEditing ? (
+              <CarRentalTermsFields
+                value={getCarRentalTerms(formData)}
+                onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
+                inputStyle={inputStyle}
+                selectStyle={selectStyle}
+                labelColor={tk.labelText}
+                mutedColor={tk.mutedText}
+                optionBg={tk.optionBg}
+                disabled={saving}
+                showTitle={false}
+              />
+            ) : (
+              <CarRentalConditions car={car} tk={getBookingThemeTokens({ isDark, isBlue: false })} compact />
+            )}
+          </Section>
+
+          {/* Monthly Pricing */}
+          <Section title={t("cars.carDetails.sections.monthlyPricing")}>
+            {isEditing ? (
+              <MonthlyPricingEditor prices={monthlyPrices} onChange={setMonthlyPrices} basePrice={formData.pricePerDay || 0} disabled={saving} />
+            ) : monthlyPrices && monthlyPrices.length > 0 ? (
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 md:grid-cols-6">
+                {MONTHS.map((month) => {
+                  const monthPrice = monthlyPrices.find((p) => p.month === month);
+                  const price = monthPrice?.pricePerDay ?? car.pricePerDay;
+                  const isDifferent = monthPrice && monthPrice.pricePerDay !== car.pricePerDay;
+                  return (
+                    <div
+                      key={month}
+                      className="rounded-lg p-2 text-center sm:p-3"
+                      style={{
+                        border: `1px solid ${isDifferent ? tk.seasonCellBorder : tk.baseCellBorder}`,
+                        background: isDifferent ? tk.seasonCellBg : tk.baseCellBg,
+                      }}
+                    >
+                      <div className="mb-1 text-[11px] font-medium" style={{ color: tk.mutedText }}>{MONTH_NAMES[month]}</div>
+                      <div className="text-base font-bold sm:text-lg" style={{ color: isDifferent ? tk.seasonCellText : tk.baseCellText }}>€{price}</div>
                     </div>
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <input
-                        ref={featureInputRef}
-                        placeholder={t("cars.carDetails.fields.addFeature")}
-                        style={{ ...inputStyle, flex: 1 }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && e.currentTarget.value.trim()) {
-                            e.preventDefault();
-                            const newFeature = e.currentTarget.value.trim();
-                            setFormData((prev) => ({ ...prev, features: [...(prev.features || []), newFeature] }));
-                            e.currentTarget.value = "";
-                          }
-                        }}
-                      />
+                  );
+                })}
+              </div>
+            ) : (
+              <p style={{ color: tk.mutedText }}>{t("cars.carDetails.pricing.noSeasonal", { price: car.pricePerDay })}</p>
+            )}
+          </Section>
+
+          {/* Vehicle Details */}
+          <Section title={t("cars.carDetails.sections.vehicleDetails")}>
+            <div className={fieldGrid}>
+              <Field icon={<CarIcon size={14} style={{ color: "#E8192C" }} />} label={t("cars.carDetails.fields.plateNumber")}>
+                {isEditing ? (
+                  <input name="plateNumber" value={formData.plateNumber || ""} onChange={handleChange} style={inputStyle} />
+                ) : (
+                  <p className={valueClass}>{car.plateNumber}</p>
+                )}
+              </Field>
+              <Field icon={<MapPin size={14} style={{ color: "#E8192C" }} />} label={t("cars.carDetails.fields.pickupLocation")}>
+                {isEditing ? (
+                  <select name="pickUpLocation" value={formData.pickUpLocation || ""} onChange={handleChange} style={selectStyle}>
+                    {/* Keep a legacy free-text value selectable until it is changed */}
+                    {formData.pickUpLocation && !(CAR_PICKUP_LOCATIONS as readonly string[]).includes(formData.pickUpLocation) && (
+                      <option value={formData.pickUpLocation} style={{ background: tk.optionBg }}>{formData.pickUpLocation}</option>
+                    )}
+                    {CAR_PICKUP_LOCATIONS.map((location) => (
+                      <option key={location} value={location} style={{ background: tk.optionBg }}>{location}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <p className={valueClass}>{car.pickUpLocation}</p>
+                )}
+              </Field>
+            </div>
+          </Section>
+
+          {/* Features */}
+          <Section title={t("cars.carDetails.sections.features")}>
+            {isEditing ? (
+              <div>
+                <div className="mb-3 flex flex-wrap gap-2">
+                  {(formData.features || []).map((feature, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium"
+                      style={{ background: tk.featureChipBg, color: tk.featureChipText }}
+                    >
+                      <span>{feature}</span>
                       <button
                         type="button"
-                        onClick={() => {
-                          const inputValue = featureInputRef.current?.value.trim();
-                          if (inputValue) {
-                            setFormData((prev) => ({ ...prev, features: [...(prev.features || []), inputValue] }));
-                            if (featureInputRef.current) featureInputRef.current.value = "";
-                          }
-                        }}
-                        style={{ padding: '8px 16px', background: tk.addBtnBg, color: tk.addBtnText, border: 'none', borderRadius: 8, cursor: 'pointer', fontWeight: 600 }}
+                        onClick={() => setFormData((prev) => ({ ...prev, features: prev.features.filter((_, i) => i !== index) }))}
+                        className="flex p-0.5"
                       >
-                        Add
+                        <X size={13} />
                       </button>
                     </div>
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                    {car.features && car.features.length > 0 ? (
-                      car.features.map((feature, index) => (
-                        <span key={index} style={{ padding: '4px 12px', background: tk.featureChipBg, color: tk.featureChipText, borderRadius: 20, fontSize: 13, fontWeight: 500 }}>
-                          {feature}
-                        </span>
-                      ))
-                    ) : (
-                      <p style={{ color: tk.mutedText }}>{t("cars.carDetails.fields.noFeatures")}</p>
-                    )}
-                  </div>
-                )}
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    ref={featureInputRef}
+                    placeholder={t("cars.carDetails.fields.addFeature")}
+                    style={{ ...inputStyle, flex: 1, minWidth: 0 }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && e.currentTarget.value.trim()) {
+                        e.preventDefault();
+                        const newFeature = e.currentTarget.value.trim();
+                        setFormData((prev) => ({ ...prev, features: [...(prev.features || []), newFeature] }));
+                        e.currentTarget.value = "";
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const inputValue = featureInputRef.current?.value.trim();
+                      if (inputValue) {
+                        setFormData((prev) => ({ ...prev, features: [...(prev.features || []), inputValue] }));
+                        if (featureInputRef.current) featureInputRef.current.value = "";
+                      }
+                    }}
+                    className="rounded-lg px-4 py-2 font-semibold"
+                    style={{ background: tk.addBtnBg, color: tk.addBtnText }}
+                  >
+                    Add
+                  </button>
+                </div>
               </div>
+            ) : car.features && car.features.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {car.features.map((feature, index) => (
+                  <span
+                    key={index}
+                    className="rounded-full px-3 py-1 text-[13px] font-medium"
+                    style={{ background: tk.featureChipBg, color: tk.featureChipText }}
+                  >
+                    {feature}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: tk.mutedText }}>{t("cars.carDetails.fields.noFeatures")}</p>
+            )}
+          </Section>
 
-              {/* Map (read-only; the pin follows the pick-up location) */}
-              {!isEditing && (
-                car.lat !== undefined && car.lng !== undefined && (
-                  <div style={{ background: tk.cardBg, border: `1px solid ${tk.cardBorder}`, borderRadius: 12, padding: 24 }}>
-                    <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16, color: tk.pageText }}>{t("cars.carDetails.sections.location")}</h2>
-                    <MapPicker lat={car.lat} lng={car.lng} onLocationSelect={() => {}} label="" defaultCenter={[car.lat, car.lng]} defaultZoom={15} showCoordinates={true} />
-                  </div>
-                )
-              )}
-            </div>
-          </div>
+          {/* Map (read-only; the pin follows the pick-up location) */}
+          {!isEditing && car.lat !== undefined && car.lng !== undefined && (
+            <Section title={t("cars.carDetails.sections.location")}>
+              <MapPicker lat={car.lat} lng={car.lng} onLocationSelect={() => {}} label="" defaultCenter={[car.lat, car.lng]} defaultZoom={15} showCoordinates={true} />
+            </Section>
+          )}
         </div>
       </div>
+
+      {/* Phones: Cancel/Save stay reachable while scrolling the long form.
+          -bottom-4 / -mx-4 / -mb-4 cover the main area's p-4 so the bar touches the screen edges. */}
+      {isEditing && (
+        <div
+          className="sticky -bottom-4 z-20 -mx-4 -mb-4 mt-6 flex gap-3 border-t px-4 py-3 md:hidden [&>button]:flex-1"
+          style={{ background: tk.pageBg, borderColor: tk.cardBorder }}
+        >
+          {cancelButton}
+          {saveButton}
+        </div>
+      )}
+    </div>
   );
 };
 

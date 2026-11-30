@@ -179,7 +179,7 @@ export default function RequestsManagement() {
   if (loading) {
     return (
       <div
-          className="flex items-center justify-center p-12 min-h-screen -m-8"
+          className="flex items-center justify-center p-12 min-h-screen -m-4 md:-m-8"
           style={{ background: tk.pageBg }}
         >
           <Loader2 className="w-8 h-8 animate-spin text-[#e41e20]" />
@@ -188,7 +188,7 @@ export default function RequestsManagement() {
   }
 
   return (
-    <div style={{ background: tk.pageBg, color: tk.pageText }} className="-m-8 min-h-screen p-8">
+    <div style={{ background: tk.pageBg, color: tk.pageText }} className="-m-4 md:-m-8 min-h-screen p-4 md:p-8">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2" style={{ color: tk.pageText }}>

@@ -1041,23 +1041,6 @@ export default function CarBilling() {
                   />
                 </div>
               )}
-
-              {/* Rental Conditions */}
-              <div
-                style={{
-                  background: tk.cardBg,
-                  border: `1px solid ${tk.cardBorder}`,
-                }}
-                className="rounded-2xl p-6"
-              >
-                <h2
-                  style={{ color: tk.pageText }}
-                  className="text-xl font-semibold mb-6"
-                >
-                  {t("cars.rentalTerms.title")}
-                </h2>
-                <CarRentalConditions car={car} tk={tk} compact />
-              </div>
             </div>
 
             {/* Summary Sidebar */}
@@ -1205,7 +1188,7 @@ export default function CarBilling() {
                         className="flex justify-between"
                         style={{ color: tk.dimText }}
                       >
-                        <span>{t("billing.serviceFee")} (5%)</span>
+                        <span>{t("billing.serviceFee")}</span>
                         <span className="font-medium">
                           €{serviceFee.toFixed(2)}
                         </span>

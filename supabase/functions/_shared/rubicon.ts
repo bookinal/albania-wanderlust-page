@@ -179,13 +179,22 @@ export const createPaymentLink = async (
 
   const body = await readBody(response);
   const link = body?.result?.link;
-  const referenceNumber = body?.result?.referenceNumber;
+  const rawReference = body?.result?.referenceNumber;
+  const referenceNumber =
+    typeof rawReference === "number" ? String(rawReference) : rawReference;
+  // The documentation shows statusCode 0 on success, but the live API answers 200
+  // (seen on 2026-11-27). Accept both; anything else is an error.
+  const statusCode = body?.statusCode;
+  const statusOk =
+    statusCode === undefined || statusCode === 0 || (statusCode >= 200 && statusCode < 300);
   if (
     !response.ok ||
     body?.succeeded !== true ||
-    (body?.statusCode !== undefined && body.statusCode !== 0) ||
+    !statusOk ||
     typeof link !== "string" ||
-    typeof referenceNumber !== "string"
+    !link ||
+    typeof referenceNumber !== "string" ||
+    !referenceNumber
   ) {
     throw new RubiconError("Rubicon could not create the payment link", response.status, body);
   }

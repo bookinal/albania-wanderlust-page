@@ -940,7 +940,7 @@ export default function BookingsManagement() {
   if (loading) {
     return (
       <div
-        className="-m-8 flex min-h-[calc(100vh)] items-center justify-center"
+        className="-m-4 md:-m-8 flex min-h-[calc(100vh)] items-center justify-center"
         style={{ background: tk.pageBg }}
       >
         <Loader2 size={40} className="animate-spin text-[#e41e20]" />
@@ -951,7 +951,7 @@ export default function BookingsManagement() {
   if (error) {
     return (
       <div
-        className="-m-8 flex min-h-[calc(100vh)] flex-col items-center justify-center gap-4"
+        className="-m-4 md:-m-8 flex min-h-[calc(100vh)] flex-col items-center justify-center gap-4"
         style={{ background: tk.pageBg }}
       >
         <p className="text-red-400 text-sm">{error}</p>
@@ -967,7 +967,7 @@ export default function BookingsManagement() {
 
   return (
     <div
-      className="-m-8 min-h-[calc(100vh)]"
+      className="-m-4 md:-m-8 min-h-[calc(100vh)]"
       style={{ background: tk.pageBg, color: tk.pageText }}
     >
       {/* ── Header ── */}

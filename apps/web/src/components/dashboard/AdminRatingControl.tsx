@@ -15,6 +15,8 @@ interface AdminRatingControlProps {
   propertyId: number;
   /** Saved rating, undefined when the property isn't rated */
   value?: number;
+  /** Spacing of the box (margin and padding), to fit compact layouts */
+  className?: string;
 }
 
 /**
@@ -25,6 +27,7 @@ export const AdminRatingControl: React.FC<AdminRatingControlProps> = ({
   propertyType,
   propertyId,
   value,
+  className = "mb-4 px-3 py-2",
 }) => {
   const { t } = useTranslation();
   const { isDark } = useTheme();
@@ -73,7 +76,7 @@ export const AdminRatingControl: React.FC<AdminRatingControlProps> = ({
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      className="mb-4 rounded-lg px-3 py-2"
+      className={`rounded-lg ${className}`}
       style={{
         background: isDark ? "rgba(255,255,255,0.04)" : "#f5f2ee",
         border: `1px dashed ${isDark ? "rgba(255,255,255,0.14)" : "#d6d1cb"}`,
@@ -87,7 +90,7 @@ export const AdminRatingControl: React.FC<AdminRatingControlProps> = ({
           title={t("adminRating.hint")}
         >
           <Lock size={13} className="flex-shrink-0" />
-          {t("adminRating.label")}
+          <span className="truncate">{t("adminRating.label")}</span>
         </label>
         <div className="flex items-center gap-2">
           {status === "saving" && (

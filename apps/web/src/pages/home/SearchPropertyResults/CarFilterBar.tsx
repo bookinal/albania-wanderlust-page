@@ -8,7 +8,7 @@ import { getSearchResultsThemeTokens } from "./searchResultsTheme";
 import { CAR_PICKUP_LOCATIONS } from "@/lib/albanianCities";
 
 /** Top of the daily price slider. At this value the range has no upper limit ("€300+"). */
-export const CAR_DAILY_PRICE_MAX = 300;
+export const CAR_DAILY_PRICE_MAX = 200;
 const CAR_DAILY_PRICE_STEP = 10;
 
 export interface CarFilterState extends CarFilters {

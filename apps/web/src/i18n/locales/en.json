@@ -1065,7 +1065,8 @@
         "search": "Search by name, brand, or plate...",
         "allStatus": "All Status",
         "allTypes": "All Types",
-        "allTransmission": "All Transmission"
+        "allTransmission": "All Transmission",
+        "toggle": "Filters"
       },
       "results": "{{count}} vehicles found",
       "empty": {
@@ -1523,6 +1524,7 @@
   "sidebar": {
     "brand": "VisitAlbania",
     "collapse": "Collapse",
+    "openMenu": "Open menu",
     "home": "Home",
     "apartments": {
       "title": "Apartments",
@@ -1808,7 +1810,7 @@
     "priceTitle": "Price summary",
     "rental_one": "Rental ({{count}} day)",
     "rental_other": "Rental ({{count}} days)",
-    "serviceFee": "Service fee (5%)",
+    "serviceFee": "Service fee",
     "total": "Total",
     "depositNote": "+ {{amount}} security deposit held at pick-up",
     "nextStepsTitle": "What happens next?",

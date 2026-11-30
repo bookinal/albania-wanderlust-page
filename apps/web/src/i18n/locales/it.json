@@ -1065,7 +1065,8 @@
         "search": "Cerca per nome, marca o targa...",
         "allStatus": "Tutti gli Stati",
         "allTypes": "Tutti i Tipi",
-        "allTransmission": "Tutti i Cambi"
+        "allTransmission": "Tutti i Cambi",
+        "toggle": "Filtri"
       },
       "results": "{{count}} veicoli trovati",
       "empty": {
@@ -1523,6 +1524,7 @@
   "sidebar": {
     "brand": "VisitAlbania",
     "collapse": "Comprimi",
+    "openMenu": "Apri il menu",
     "home": "Home",
     "apartments": {
       "title": "Appartamenti",
@@ -1808,7 +1810,7 @@
     "priceTitle": "Riepilogo prezzo",
     "rental_one": "Noleggio ({{count}} giorno)",
     "rental_other": "Noleggio ({{count}} giorni)",
-    "serviceFee": "Commissione di servizio (5%)",
+    "serviceFee": "Commissione di servizio",
     "total": "Totale",
     "depositNote": "+ {{amount}} di deposito cauzionale al ritiro",
     "nextStepsTitle": "Cosa succede ora?",

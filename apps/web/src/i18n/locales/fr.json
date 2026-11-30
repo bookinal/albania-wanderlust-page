@@ -1065,7 +1065,8 @@
         "search": "Rechercher par nom, marque ou plaque...",
         "allStatus": "Tous les statuts",
         "allTypes": "Tous les types",
-        "allTransmission": "Toutes transmissions"
+        "allTransmission": "Toutes transmissions",
+        "toggle": "Filtres"
       },
       "results": "{{count}} véhicules trouvés",
       "empty": {
@@ -1523,6 +1524,7 @@
   "sidebar": {
     "brand": "VisitAlbania",
     "collapse": "Réduire",
+    "openMenu": "Ouvrir le menu",
     "home": "Accueil",
     "apartments": {
       "title": "Appartements",
@@ -1808,7 +1810,7 @@
     "priceTitle": "Récapitulatif du prix",
     "rental_one": "Location ({{count}} jour)",
     "rental_other": "Location ({{count}} jours)",
-    "serviceFee": "Frais de service (5 %)",
+    "serviceFee": "Frais de service",
     "total": "Total",
     "depositNote": "+ {{amount}} de caution retenue à la prise en charge",
     "nextStepsTitle": "Et maintenant ?",

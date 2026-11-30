@@ -360,7 +360,7 @@ export default function ArticlesManagement() {
   if (loading) {
     return (
       <div
-        className="flex justify-center items-center h-96 -m-8"
+        className="flex justify-center items-center h-96 -m-4 md:-m-8"
         style={{ background: tk.pageBg }}
       >
         <Loader2 size={48} className="animate-spin text-[#e41e20]" />
@@ -371,7 +371,7 @@ export default function ArticlesManagement() {
   return (
     <div
       style={{ background: tk.pageBg, color: tk.pageText }}
-      className="-m-8 min-h-screen p-8 space-y-6"
+      className="-m-4 md:-m-8 min-h-screen p-4 md:p-8 space-y-6"
     >
       <div className="flex justify-between items-center">
         <div>
